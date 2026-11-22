@@ -1,0 +1,206 @@
+"""신호 기반 적립식 매수(조건 충족 시 정액 매수 후 보유) 백테스트 엔진.
+
+실행 규칙 (모든 전략 공통, 페이지에 명시):
+- 신호는 그날 장 마감 후 확정된 값으로 판단한다 (예: 공포탐욕지수 종가 기준).
+- 매수는 신호일 '다음 거래일 시가'에 체결한다 (미래 정보 사용 방지).
+- 소수점 주식 매수 허용, 수수료·세금·환율 미반영, 매도 없음(끝까지 보유).
+- 주가는 수정주가(분할·배당 반영).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+
+@dataclass
+class Indicator:
+    name: str                      # 차트 제목
+    series: pd.Series              # date 인덱스 값
+    bands: list[dict] = field(default_factory=list)  # [{"from":0,"to":25,"label":"Extreme Fear"}]
+
+
+@dataclass
+class Strategy:
+    id: str
+    group: str
+    title: str
+    summary: str
+    rules: list[tuple[str, str]]
+    tickers: list[str]
+    amount: float                  # 신호 1회당, 종목당 매수 금액(USD)
+    start: pd.Timestamp            # 분석 시작일
+    signal_dates: pd.DatetimeIndex  # 조건 충족일(장 마감 기준)
+    indicator: Indicator | None = None
+
+
+# ---------------------------------------------------------------- metrics
+def xirr(dates: list[pd.Timestamp], flows: list[float]) -> float | None:
+    """연환산 내부수익률(돈의 가중 수익률). 매수 = 음수, 최종 평가액 = 양수."""
+    if len(flows) < 2 or not any(f < 0 for f in flows) or not any(f > 0 for f in flows):
+        return None
+    t0 = min(dates)
+    years = np.array([(d - t0).days / 365.25 for d in dates])
+    cf = np.array(flows, dtype=float)
+
+    def npv(r):
+        return float(np.sum(cf / (1 + r) ** years))
+
+    lo, hi = -0.9999, 100.0
+    if npv(lo) * npv(hi) > 0:
+        return None
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if npv(lo) * npv(mid) <= 0:
+            hi = mid
+        else:
+            lo = mid
+    return (lo + hi) / 2
+
+
+def _daily(px: pd.DataFrame, buys: pd.DataFrame, start, end) -> pd.DataFrame:
+    idx = px.index[(px.index >= start) & (px.index <= end)]
+    if buys.empty:
+        inv = pd.Series(0.0, index=idx)
+        sh = pd.Series(0.0, index=idx)
+    else:
+        g = buys.groupby("exec_date")[["amount", "shares"]].sum()
+        inv = g["amount"].reindex(idx, fill_value=0).cumsum()
+        sh = g["shares"].reindex(idx, fill_value=0).cumsum()
+    value = sh * px["Close"].reindex(idx)
+    return pd.DataFrame({"invested": inv, "shares": sh, "value": value})
+
+
+def _summary(buys: pd.DataFrame, daily: pd.DataFrame, end_date) -> dict:
+    invested = float(daily["invested"].iloc[-1])
+    value = float(daily["value"].iloc[-1])
+    flows_d = list(buys["exec_date"]) + [end_date]
+    flows = list(-buys["amount"]) + [value]
+    ret_path = (daily["value"] / daily["invested"] - 1).where(daily["invested"] > 0)
+    worst_date = ret_path.idxmin() if ret_path.notna().any() else None
+    return {
+        "invested": invested,
+        "value": value,
+        "profit": value - invested,
+        "ret": value / invested - 1 if invested else None,
+        "xirr": xirr(flows_d, flows) if invested else None,
+        "worst_ret": float(ret_path.min()) if worst_date is not None else None,
+        "worst_date": worst_date.strftime("%Y-%m-%d") if worst_date is not None else None,
+    }
+
+
+def _monthly_dca(px: pd.DataFrame, total: float, start, end) -> pd.DataFrame:
+    """비교용: 같은 총액을 분석기간 매월 첫 거래일 시가에 균등 분할 매수."""
+    idx = px.index[(px.index >= start) & (px.index <= end)]
+    firsts = pd.Series(idx, index=idx).groupby(idx.to_period("M")).first()
+    per = total / len(firsts) if len(firsts) else 0
+    opens = px["Open"].reindex(firsts.values)
+    return pd.DataFrame({"exec_date": firsts.values, "amount": per, "shares": per / opens.values})
+
+
+# ---------------------------------------------------------------- run
+def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
+    s = strategy
+    end = min(prices[t].index[-1] for t in s.tickers)
+    sig = s.signal_dates[(s.signal_dates >= s.start)].sort_values()
+
+    per_ticker, daily_by_t, dca_by_t, trades, pending = [], {}, {}, [], []
+    for t in s.tickers:
+        px = prices[t]
+        pos = px.index.searchsorted(sig, side="right")  # 신호일 다음 거래일
+        rows = []
+        for sd, p in zip(sig, pos):
+            if p >= len(px.index) or px.index[p] > end:
+                if t == s.tickers[0]:
+                    pending.append(sd.strftime("%Y-%m-%d"))
+                continue
+            price = float(px["Open"].iloc[p])
+            rows.append({"signal_date": sd, "exec_date": px.index[p], "ticker": t,
+                         "price": price, "amount": s.amount, "shares": s.amount / price})
+        buys = pd.DataFrame(rows, columns=["signal_date", "exec_date", "ticker", "price", "amount", "shares"])
+        daily = _daily(px, buys, s.start, end)
+        info = _summary(buys, daily, end)
+
+        dca_buys = _monthly_dca(px, info["invested"], s.start, end)
+        dca_daily = _daily(px, dca_buys, s.start, end)
+        dca = _summary(dca_buys, dca_daily, end) if info["invested"] else {}
+
+        shares = float(daily["shares"].iloc[-1])
+        per_ticker.append({
+            "ticker": t, "n_buys": len(buys), "shares": shares,
+            "avg_cost": info["invested"] / shares if shares else None,
+            "last_price": float(px["Close"].loc[end]),
+            **info,
+            "dca_value": dca.get("value"), "dca_ret": dca.get("ret"), "dca_xirr": dca.get("xirr"),
+        })
+        daily_by_t[t], dca_by_t[t] = daily, dca_daily
+        trades += rows
+
+    # 포트폴리오 합산 (종목별 거래일 차이는 직전 값으로 채움)
+    idx = sorted(set().union(*[d.index for d in daily_by_t.values()]))
+    port = sum(d[["invested", "value"]].reindex(idx).ffill().fillna(0) for d in daily_by_t.values())
+    dca_port = sum(d[["invested", "value"]].reindex(idx).ffill().fillna(0) for d in dca_by_t.values())
+    all_buys = pd.DataFrame(trades, columns=["signal_date", "exec_date", "ticker", "price", "amount", "shares"])
+    total = _summary(all_buys, port.assign(shares=0), end)
+    dca_all = pd.concat([_monthly_dca(prices[t], pt["invested"], s.start, end) for t, pt in
+                         zip(s.tickers, per_ticker)]) if total["invested"] else pd.DataFrame()
+    dca_total = _summary(dca_all, dca_port, end) if total["invested"] else {}
+
+    # 연도별
+    yearly = []
+    for y, g in port.groupby(pd.DatetimeIndex(port.index).year):
+        n_sig = int(((sig.year == y) & (sig <= end)).sum())
+        last = g.iloc[-1]
+        yearly.append({
+            "year": int(y), "n_signals": n_sig,
+            "invested_year": float(all_buys.loc[all_buys["exec_date"].dt.year == y, "amount"].sum()) if len(all_buys) else 0.0,
+            "invested_cum": float(last["invested"]), "value_end": float(last["value"]),
+            "ret_cum": float(last["value"] / last["invested"] - 1) if last["invested"] else None,
+        })
+
+    fmt = lambda ix: [d.strftime("%Y-%m-%d") for d in pd.DatetimeIndex(ix)]
+    ind = None
+    if s.indicator is not None:
+        iser = s.indicator.series[(s.indicator.series.index >= s.start) & (s.indicator.series.index <= end)]
+        sig_in = sig[sig <= end]
+        ind = {"name": s.indicator.name, "dates": fmt(iser.index),
+               "values": [round(float(v), 2) for v in iser.values], "bands": s.indicator.bands,
+               "signal_dates": fmt(sig_in),
+               "signal_values": [round(float(s.indicator.series.get(d, np.nan)), 2) for d in sig_in]}
+
+    def r(v):
+        return None if v is None or (isinstance(v, float) and np.isnan(v)) else round(float(v), 4)
+
+    ret_by_t = {}
+    for t, d in daily_by_t.items():
+        rr = (d["value"] / d["invested"] - 1).where(d["invested"] > 0).reindex(idx)
+        ret_by_t[t] = [None if pd.isna(v) else round(float(v), 4) for v in rr]
+
+    trades_out = sorted(
+        ({"signal_date": x["signal_date"].strftime("%Y-%m-%d"), "exec_date": x["exec_date"].strftime("%Y-%m-%d"),
+          "ticker": x["ticker"], "price": round(x["price"], 4), "amount": x["amount"],
+          "shares": round(x["shares"], 6),
+          "indicator": r(s.indicator.series.get(x["signal_date"])) if s.indicator is not None else None}
+         for x in trades), key=lambda z: (z["exec_date"], s.tickers.index(z["ticker"])))
+
+    return {
+        "id": s.id, "group": s.group, "title": s.title, "summary": s.summary,
+        "rules": [list(x) for x in s.rules], "tickers": s.tickers, "amount": s.amount,
+        "period": {"start": idx[0].strftime("%Y-%m-%d"), "end": end.strftime("%Y-%m-%d")},
+        "kpi": {**{k: (r(v) if not isinstance(v, str) else v) for k, v in total.items()},
+                "n_signals": int((sig <= end).sum()), "n_buys": len(all_buys),
+                "dca_value": r(dca_total.get("value")), "dca_ret": r(dca_total.get("ret")),
+                "dca_xirr": r(dca_total.get("xirr"))},
+        "per_ticker": [{k: (r(v) if isinstance(v, float) else v) for k, v in p.items()} for p in per_ticker],
+        "series": {"dates": fmt(idx),
+                   "invested": [round(float(v), 2) for v in port["invested"]],
+                   "value": [round(float(v), 2) for v in port["value"]],
+                   "dca_value": [round(float(v), 2) for v in dca_port["value"]],
+                   "ret_by_ticker": ret_by_t},
+        "indicator": ind,
+        "yearly": [{k: (r(v) if isinstance(v, float) else v) for k, v in y.items()} for y in yearly],
+        "trades": trades_out,
+        "pending": pending,
+    }
