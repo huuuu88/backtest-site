@@ -66,6 +66,7 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
                 "mdd_recovered": k["mdd_recovered"] or "아직 회복 못 함",
                 "dca_mdd_pct": _pct(k["dca_mdd"]),
                 "shares": round(p["shares"], 4),
+                "n_sells": p.get("n_sells", 0), "cash": round(p.get("cash", 0.0)), "sold_total": round(p.get("sold_total", 0.0)),
                 "avg_cost": None if p["avg_cost"] is None else round(p["avg_cost"], 2),
                 "last_price": round(p["last_price"], 2),
                 "pending": ", ".join(r["pending"]) if r["pending"] else "없음",
@@ -95,18 +96,25 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
                     "tab": tab, "year": y["year"], "n_signals": y["n_signals"],
                     "invested_year": round(y["invested_year"]), "invested_cum": round(y["invested_cum"])})
                 row[f"yr_{t}"] = _pct(y["ret_year"])
+                row[f"inv_{t}"] = round(y["invested_cum"])
                 row[f"ret_{t}"] = _pct(y["ret_cum"])
                 row[f"value_{t}"] = round(y["value_end"])
         yearly += list(by_year.values())
 
-        # 매수 내역 (탭 단위, 종목별 체결가는 열로)
+        # 매매 내역 (탭 단위, 종목별 체결가·매도액은 열로)
         by_sig: dict[str, dict] = {}
         for s, r in items:
             for t in r["trades"]:
                 row = by_sig.setdefault(t["signal_date"], {
-                    "tab": tab, "signal_date": t["signal_date"], "exec_date": t["exec_date"],
+                    "tab": tab, "signal_date": t["signal_date"], "side": "매수", "exec_date": t["exec_date"],
                     "indicator": t["indicator"], "amount": t["amount"]})
                 row[f"px_{t['ticker']}"] = round(t["price"], 2)
+            for t in r.get("sells", []):
+                row = by_sig.setdefault(t["signal_date"], {
+                    "tab": tab, "signal_date": t["signal_date"], "side": f"매도 {t['times']}회" if t["times"] > 1 else "매도",
+                    "exec_date": t["exec_date"], "indicator": t["indicator"], "amount": None})
+                row[f"px_{t['ticker']}"] = round(t["price"], 2)
+                row[f"sold_{t['ticker']}"] = round(t["amount"])
         trades += sorted(by_sig.values(), key=lambda x: x["signal_date"])
 
     fg = ctx.fear_greed.reset_index()
@@ -120,7 +128,8 @@ NOTES = {
                   "비교 기준(dca_)은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
     "yearly": "탭·연도별 신호 일수, 종목 1개당 투자금, 종목별 그해 수익률(yr_<티커>, 1/1~12/31 수익률 지수 기준, 첫 해는 첫 매수일부터), 연말 누적 수익률(ret_<티커>)과 평가액(value_<티커>).",
     "equity": "전략별 누적 투자금·평가액·배수(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(그 주의 최저값).",
-    "trades": "탭별 신호일 매수 내역. 신호 다음 거래일 시가에 체결. amount 는 종목 1개당 금액, px_<티커> 는 체결가(전략 통화).",
+    "trades": "탭별 신호일 매매 내역(side: 매수/매도). 신호 다음 거래일 시가에 체결. amount 는 종목 1개당 매수 금액, "
+              "px_<티커> 는 체결가, sold_<티커> 는 매도로 받은 돈(전략 통화).",
     "fear_greed": "CNN 공포탐욕지수 일별 값. whit3rabbit/fear-greed-data 의 fear-greed.csv + CNN 최신값 보충.",
 }
 
@@ -143,11 +152,18 @@ def render_page(strategies, results) -> str:
         legend = "".join(f'<li><span class="sw {TICKER_COLOR[i]}"></span>{e(t)}</li>' for i, t in enumerate(tickers))
         cards = "\n".join(card.replace("{{T}}", e(t)).replace("{{ID}}", e(f"{tab}-{t}")).replace("{{C}}", TICKER_COLOR[i])
                           for i, t in enumerate(tickers))
+        has_sell = s0.sell_counts is not None
+        th_inv = ("".join(f'<th data-field="inv_{e(t)}">{e(t)} 누적 투자금</th>' for t in tickers) if has_sell
+                  else '<th data-field="invested_year">그해 투자금</th><th data-field="invested_cum">누적 투자금</th>')
         th_ret = ("".join(f'<th data-field="yr_{e(t)}">{e(t)} 그해 수익률</th>' for t in tickers)
                   + "".join(f'<th data-field="ret_{e(t)}">{e(t)} 누적 수익률</th>' for t in tickers))
         th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가({cur})</th>' for t in tickers)
+        if has_sell:
+            th_px += "".join(f'<th data-field="sold_{e(t)}">{e(t)} 매도액</th>' for t in tickers)
+        sell_legend = '<li><span class="dot s2"></span>매도 신호</li>' if has_sell else ""
         first_id = e(f"{tab}-{tickers[0]}")
         sec = (section.replace("{{FG}}", fg_block if s0.indicator_key == "fear_greed" else "")
+               .replace("{{SELL_LEGEND}}", sell_legend).replace("{{TH_INV}}", th_inv)
                .replace("{{TITLE}}", e(s0.title)).replace("{{SUMMARY}}", e(s0.summary)).replace("{{RULES}}", rules)
                .replace("{{LEGEND}}", legend).replace("{{CARDS}}", cards).replace("{{TH_RET}}", th_ret)
                .replace("{{TH_PX}}", th_px).replace("{{CUR}}", cur).replace("{{FIRST_ID}}", first_id)

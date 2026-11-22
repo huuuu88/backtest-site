@@ -38,6 +38,8 @@ class Strategy:
     indicator_key: str | None = None  # 대시보드 지표 데이터 이름 (예: "fear_greed")
     currency: str = "USD"          # "KRW" 면 주가를 그날 원/달러 환율로 환산해 원화로 계산
     tab: str = ""                  # 대시보드 탭 id (같은 탭의 전략들을 나란히 비교)
+    sell_counts: pd.Series | None = None  # 매도 신호일 → 그날 매도 횟수 (None 이면 매도 없음)
+    sell_frac: float = 0.0         # 매도 1회당 그날 보유 수량 대비 매도 비율
 
 
 # ---------------------------------------------------------------- metrics
@@ -76,7 +78,42 @@ def _daily(px: pd.DataFrame, buys: pd.DataFrame, start, end) -> pd.DataFrame:
     value = sh * px["Close"].reindex(idx)
     contrib = inv.diff().fillna(inv)                                  # 그날 새로 넣은 돈
     open_old = sh.shift(1, fill_value=0) * px["Open"].reindex(idx)    # 전날까지 보유분의 시가 평가액
-    return pd.DataFrame({"invested": inv, "shares": sh, "value": value, "contrib": contrib, "open_old": open_old})
+    return pd.DataFrame({"invested": inv, "shares": sh, "value": value, "contrib": contrib, "open_old": open_old,
+                         "cash": 0.0})
+
+
+def _simulate(px: pd.DataFrame, buys: pd.DataFrame, sells: pd.Series, frac: float, start, end):
+    """매도가 있는 계좌를 하루씩 계산한다.
+    - 매도: 체결일 시가에 그날 보유 수량의 frac 만큼 판다 (k번이면 1-(1-frac)^k). 판 돈은 현금(이자 없음)으로 둔다.
+    - 매수: 체결일 시가에 정해진 금액만큼 사되, 현금이 있으면 먼저 쓰고 모자라는 만큼만 새 돈을 넣는다.
+    invested = 밖에서 새로 넣은 돈 누계, value = 주식 평가액 + 현금.
+    반환: (일별 표, 새 돈 흐름 표(exec_date, amount), 매도 내역 리스트)"""
+    idx = px.index[(px.index >= start) & (px.index <= end)]
+    buy_amt = buys.groupby("exec_date")["amount"].sum() if len(buys) else pd.Series(dtype=float)
+    sh = cash = inv = 0.0
+    rows, ext, sold = [], [], []
+    for d in idx:
+        o, c = float(px.at[d, "Open"]), float(px.at[d, "Close"])
+        open_old = sh * o + cash
+        k = int(sells.get(d, 0))
+        if k and sh > 0:
+            q = sh * (1 - (1 - frac) ** k)
+            sh -= q
+            cash += q * o
+            sold.append({"exec_date": d, "price": o, "shares": q, "amount": q * o, "times": k})
+        new = 0.0
+        a = float(buy_amt.get(d, 0.0))
+        if a:
+            use = min(cash, a)
+            cash -= use
+            new = a - use
+            sh += a / o
+            if new > 0:
+                ext.append({"exec_date": d, "amount": new})
+        inv += new
+        rows.append({"invested": inv, "shares": sh, "value": sh * c + cash, "contrib": new,
+                     "open_old": open_old, "cash": cash})
+    return (pd.DataFrame(rows, index=idx), pd.DataFrame(ext, columns=["exec_date", "amount"]), sold)
 
 
 def twr_index(d: pd.DataFrame) -> pd.Series:
@@ -150,6 +187,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
     sig = s.signal_dates[(s.signal_dates >= s.start)].sort_values()
 
     per_ticker, daily_by_t, dca_by_t, trades, pending = [], {}, {}, [], []
+    ext_all, sells_out = [], []
     for t in s.tickers:
         px = prices[t]
         pos = px.index.searchsorted(sig, side="right")  # 신호일 다음 거래일
@@ -163,17 +201,34 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
             rows.append({"signal_date": sd, "exec_date": px.index[p], "ticker": t,
                          "price": price, "amount": s.amount, "shares": s.amount / price})
         buys = pd.DataFrame(rows, columns=["signal_date", "exec_date", "ticker", "price", "amount", "shares"])
-        daily = _daily(px, buys, s.start, end)
-        info = _summary(buys, daily, end)
+        if s.sell_counts is not None:
+            sc = s.sell_counts[(s.sell_counts.index >= s.start)]
+            sp = px.index.searchsorted(sc.index, side="right")
+            ok = sp < len(px.index)
+            sell_exec = pd.Series(sc.values[ok], index=px.index[sp[ok]]).groupby(level=0).sum()
+            sell_exec = sell_exec[sell_exec.index <= end]
+            sig_of = pd.Series(sc.index[ok], index=px.index[sp[ok]]).groupby(level=0).first()
+            daily, ext, sold = _simulate(px, buys, sell_exec, s.sell_frac, s.start, end)
+            for x in sold:
+                x.update(ticker=t, signal_date=sig_of[x["exec_date"]])
+            sells_out += sold
+        else:
+            daily, ext = _daily(px, buys, s.start, end), buys[["exec_date", "amount"]]
+        ext_all.append(ext)
+        info = _summary(ext, daily, end)
 
         dca_buys = _monthly_dca(px, info["invested"], s.start, end)
         dca_daily = _daily(px, dca_buys, s.start, end)
         dca = _summary(dca_buys, dca_daily, end) if info["invested"] else {}
 
         shares = float(daily["shares"].iloc[-1])
+        bought = float(buys["shares"].sum()) if len(buys) else 0.0
         per_ticker.append({
             "ticker": t, "n_buys": len(buys), "shares": shares,
-            "avg_cost": info["invested"] / shares if shares else None,
+            "n_sells": sum(1 for x in sells_out if x["ticker"] == t),
+            "cash": float(daily["cash"].iloc[-1]),
+            "sold_total": sum(x["amount"] for x in sells_out if x["ticker"] == t),
+            "avg_cost": float(buys["amount"].sum()) / bought if bought else None,  # 평균 매수 단가
             "last_price": float(px["Close"].loc[end]),
             **info,
             "dca_value": dca.get("value"), "dca_ret": dca.get("ret"), "dca_xirr": dca.get("xirr"),
@@ -194,7 +249,8 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
     port = _sum(daily_by_t.values())
     dca_port = _sum(dca_by_t.values())
     all_buys = pd.DataFrame(trades, columns=["signal_date", "exec_date", "ticker", "price", "amount", "shares"])
-    total = _summary(all_buys, port.assign(shares=0), end)
+    all_ext = pd.concat(ext_all) if ext_all else pd.DataFrame(columns=["exec_date", "amount"])
+    total = _summary(all_ext, port.assign(shares=0), end)
     nav, dca_nav = twr_index(port), twr_index(dca_port)
     dca_all = pd.concat([_monthly_dca(prices[t], pt["invested"], s.start, end) for t, pt in
                          zip(s.tickers, per_ticker)]) if total["invested"] else pd.DataFrame()
@@ -214,7 +270,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
             nav_prev = float(nav_end.iloc[-1])
         yearly.append({
             "year": int(y), "n_signals": n_sig,
-            "invested_year": float(all_buys.loc[all_buys["exec_date"].dt.year == y, "amount"].sum()) if len(all_buys) else 0.0,
+            "invested_year": float(g["contrib"].sum()),  # 그해 새로 넣은 돈
             "invested_cum": float(last["invested"]), "value_end": float(last["value"]),
             "ret_cum": float(last["value"] / last["invested"] - 1) if last["invested"] else None,
             "ret_year": ret_year,
@@ -267,5 +323,10 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
         "indicator": ind,
         "yearly": [{k: (r(v) if isinstance(v, float) else v) for k, v in y.items()} for y in yearly],
         "trades": trades_out,
+        "sells": [{"signal_date": x["signal_date"].strftime("%Y-%m-%d"), "exec_date": x["exec_date"].strftime("%Y-%m-%d"),
+                   "ticker": x["ticker"], "price": round(x["price"], 4), "shares": round(x["shares"], 6),
+                   "amount": round(x["amount"], 2), "times": x["times"],
+                   "indicator": r(s.indicator.series.get(x["signal_date"])) if s.indicator is not None else None}
+                  for x in sells_out],
         "pending": pending,
     }

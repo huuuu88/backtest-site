@@ -67,15 +67,17 @@
 <div class="bx" data-read lang="ko">
   <header id="top" class="stack-sm">
     <h1>백테스트 모음</h1>
-    <p class="muted">조건이 맞는 날 사서 끝까지 들고 갔다면 얼마가 됐을지 정리했습니다. 원화 탭은 실제 원/달러 환율을 반영했고, 달러 탭은 환율 없이 달러로 계산했습니다. 수수료·세금·환전 비용은 빼지 않았습니다.</p>
+    <p class="muted">조건이 맞는 날 사서 끝까지 들고 갔다면 얼마가 됐을지 정리했습니다. 매수만 하는 탭과 탐욕 구간에서 나눠 파는 탭이 있습니다. 원화 탭은 실제 원/달러 환율을 반영했고, 달러 탭은 환율 없이 달러로 계산했습니다. 수수료·세금·환전 비용은 빼지 않았습니다.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="전략 선택">
     <button type="button" role="tab" data-tab="overview" aria-selected="true">전체 비교</button>
     <button type="button" role="tab" data-tab="fg-extreme-fear-daily" aria-selected="false">매일 매수 (원화)</button>
-    <button type="button" role="tab" data-tab="fg-extreme-fear-entry" aria-selected="false">첫날만 매수 (원화)</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell5" aria-selected="false">매수 + 단계 매도 5% (원화)</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell10" aria-selected="false">매수 + 단계 매도 10% (원화)</button>
     <button type="button" role="tab" data-tab="fg-extreme-fear-daily-usd" aria-selected="false">매일 매수 (달러)</button>
-    <button type="button" role="tab" data-tab="fg-extreme-fear-entry-usd" aria-selected="false">첫날만 매수 (달러)</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell5-usd" aria-selected="false">매수 + 단계 매도 5% (달러)</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell10-usd" aria-selected="false">매수 + 단계 매도 10% (달러)</button>
   </nav>
 
   <section id="overview" class="tab" role="tabpanel">
@@ -114,8 +116,8 @@
   <section id="fg-extreme-fear-daily" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily" data-tickers="TQQQ,QLD,SOXL" hidden>
     <div class="stack-sm">
       <h2>Extreme Fear인 날마다 1,000만 원씩 매수: TQQQ vs QLD vs SOXL (원화 기준)</h2>
-      <p class="muted">공포탐욕지수 등급이 Extreme Fear인 모든 거래일에 한 종목에 1,000만 원씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
-      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날, 같은 금액을 넣었고 종목만 다릅니다. 종목마다 넣은 돈은 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-TQQQ">—</b>, 매수 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-TQQQ">—</b>회입니다.</p>
+      <p class="muted">Extreme Fear인 날마다 한 종목에 1,000만 원씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-TQQQ">—</b>회입니다.</p>
     </div>
 
     <div class="cards">
@@ -123,7 +125,7 @@
         <span class="tname"><span class="sw s0"></span>TQQQ</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-TQQQ">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-TQQQ">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-TQQQ">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-TQQQ">—</span></span>
       </div>
 
@@ -131,7 +133,7 @@
         <span class="tname"><span class="sw s1"></span>QLD</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-QLD">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-QLD">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-QLD">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-QLD">—</span></span>
       </div>
 
@@ -139,7 +141,7 @@
         <span class="tname"><span class="sw s2"></span>SOXL</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-SOXL">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-SOXL">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-SOXL">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-SOXL">—</span></span>
       </div>
 
@@ -151,10 +153,10 @@
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="compare">
           <thead><tr>
-            <th data-field="ticker">종목</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
             <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
-            <th data-field="worst_pct">최악 평가수익률</th><th data-field="avg_cost">평균 단가(원)</th><th data-field="last_price">현재가(원)</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(원)</th><th data-field="last_price">현재가(원)</th>
           </tr></thead>
           <tbody data-draw="st-compare"></tbody>
         </table>
@@ -183,13 +185,13 @@
       </section>
       <section id="fg-extreme-fear-daily-mddbars" class="stack-md">
         <h3>MDD: 종목별</h3>
-        <p class="muted">종목 하나만 들고 가는 계좌라 MDD는 그 종목의 가격 낙폭과 같습니다. 언제 샀는지와 상관이 없어 월 적립도 같은 값입니다.</p>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
         <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
       </section>
     </div>
     <section id="fg-extreme-fear-daily-fg" class="stack-md">
       <h3>공포탐욕지수와 매수한 날</h3>
-      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
       <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
       <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
@@ -197,12 +199,11 @@
 
     <section id="fg-extreme-fear-daily-years" class="stack-md">
       <h3>연도별 성과</h3>
-      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 종목 1개 기준입니다.</p>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
       <div class="tablewrap">
         <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
           <thead><tr>
-            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
-            <th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th><th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
           </tr></thead>
           <tbody data-draw="st-yrtable"></tbody>
         </table>
@@ -225,12 +226,12 @@
     </section>
 
     <details id="fg-extreme-fear-daily-trades">
-      <summary>매수 내역 전체</summary>
+      <summary>매매 내역 전체</summary>
       <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
         <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
           <thead><tr>
-            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
-            <th data-field="px_TQQQ">TQQQ 체결가(원)</th><th data-field="px_QLD">QLD 체결가(원)</th><th data-field="px_SOXL">SOXL 체결가(원)</th><th data-field="amount">종목당 투자금</th>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(원)</th><th data-field="px_QLD">QLD 체결가(원)</th><th data-field="px_SOXL">SOXL 체결가(원)</th>
           </tr></thead>
           <tbody data-draw="st-trtable"></tbody>
         </table>
@@ -238,64 +239,64 @@
     </details>
   </section>
 
-  <section id="fg-extreme-fear-entry" class="tab" role="tabpanel" data-sid="fg-extreme-fear-entry" data-tickers="TQQQ,QLD,SOXL" hidden>
+  <section id="fg-extreme-fear-daily-sell5" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily-sell5" data-tickers="TQQQ,QLD,SOXL" hidden>
     <div class="stack-sm">
-      <h2>Extreme Fear 진입일에만 1,000만 원씩 매수: TQQQ vs QLD vs SOXL (원화 기준)</h2>
-      <p class="muted">공포탐욕지수가 Extreme Fear로 새로 들어선 첫날에만 한 종목에 1,000만 원씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
-      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날, 같은 금액을 넣었고 종목만 다릅니다. 종목마다 넣은 돈은 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-entry-TQQQ">—</b>, 매수 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-entry-TQQQ">—</b>회입니다.</p>
+      <h2>Extreme Fear인 날마다 1,000만 원씩 매수, 탐욕 구간에서 5%씩 단계 매도: TQQQ vs QLD vs SOXL (원화 기준)</h2>
+      <p class="muted">Extreme Fear인 날마다 1,000만 원씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 보유 수량의 5%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</b>회입니다.</p>
     </div>
 
     <div class="cards">
-      <div class="card" id="fg-extreme-fear-entry-TQQQ-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-TQQQ-card">
         <span class="tname"><span class="sw s0"></span>TQQQ</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-TQQQ">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-TQQQ">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-TQQQ">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span></span>
       </div>
 
-      <div class="card" id="fg-extreme-fear-entry-QLD-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-QLD-card">
         <span class="tname"><span class="sw s1"></span>QLD</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-QLD">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-QLD">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-QLD">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-QLD">—</span></span>
       </div>
 
-      <div class="card" id="fg-extreme-fear-entry-SOXL-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-SOXL-card">
         <span class="tname"><span class="sw s2"></span>SOXL</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-SOXL">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-SOXL">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-SOXL">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-SOXL">—</span></span>
       </div>
 
     </div>
 
-    <section id="fg-extreme-fear-entry-compare" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-compare" class="stack-md">
       <h3>종목별 비교</h3>
       <p class="muted">월 적립은 같은 종목을 같은 총액으로 매월 첫 거래일에 나눠 산 경우입니다. 열 이름을 누르면 정렬됩니다.</p>
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="compare">
           <thead><tr>
-            <th data-field="ticker">종목</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
             <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
-            <th data-field="worst_pct">최악 평가수익률</th><th data-field="avg_cost">평균 단가(원)</th><th data-field="last_price">현재가(원)</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(원)</th><th data-field="last_price">현재가(원)</th>
           </tr></thead>
           <tbody data-draw="st-compare"></tbody>
         </table>
       </div>
     </section>
 
-    <section id="fg-extreme-fear-entry-mult" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-mult" class="stack-md">
       <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
       <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
       <div class="chart" data-draw="st-mult" data-source="equity"></div>
     </section>
 
-    <section id="fg-extreme-fear-entry-dd" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-dd" class="stack-md">
       <h3>고점 대비 하락폭 (MDD)</h3>
       <p class="muted">중간에 넣은 돈의 효과를 빼고 가격 변동만으로 만든 수익률 지수가 그때까지의 고점에서 얼마나 떨어져 있었는지입니다. 가장 깊은 곳이 MDD입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
@@ -303,61 +304,190 @@
     </section>
 
     <div class="row2">
-      <section id="fg-extreme-fear-entry-xirr" class="stack-md">
+      <section id="fg-extreme-fear-daily-sell5-xirr" class="stack-md">
         <h3>연환산 수익률: 신호 매수 vs 월 적립</h3>
         <ul class="legend"><li>색 막대 = 신호 매수</li><li><span class="sw muted"></span>월 적립</li></ul>
         <div class="bars" data-draw="st-xbars" data-source="strategies"></div>
       </section>
-      <section id="fg-extreme-fear-entry-mddbars" class="stack-md">
+      <section id="fg-extreme-fear-daily-sell5-mddbars" class="stack-md">
         <h3>MDD: 종목별</h3>
-        <p class="muted">종목 하나만 들고 가는 계좌라 MDD는 그 종목의 가격 낙폭과 같습니다. 언제 샀는지와 상관이 없어 월 적립도 같은 값입니다.</p>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
         <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
       </section>
     </div>
-    <section id="fg-extreme-fear-entry-fg" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-fg" class="stack-md">
       <h3>공포탐욕지수와 매수한 날</h3>
-      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
-      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li><li><span class="dot s2"></span>매도 신호</li></ul>
       <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
       <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
     </section>
 
-    <section id="fg-extreme-fear-entry-years" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-years" class="stack-md">
       <h3>연도별 성과</h3>
-      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 종목 1개 기준입니다.</p>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
       <div class="tablewrap">
         <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
           <thead><tr>
-            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
-            <th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="inv_TQQQ">TQQQ 누적 투자금</th><th data-field="inv_QLD">QLD 누적 투자금</th><th data-field="inv_SOXL">SOXL 누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
           </tr></thead>
           <tbody data-draw="st-yrtable"></tbody>
         </table>
       </div>
     </section>
 
-    <section id="fg-extreme-fear-entry-rules" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-rules" class="stack-md">
       <h3>매수 조건</h3>
       <ul class="caveats">
-<li><b>조건</b> 전날은 Extreme Fear가 아니고 당일 Extreme Fear가 된 날 (연속 구간의 첫날)</li>
-<li><b>매수</b> 신호마다 해당 종목 1,000만 원 (TQQQ·QLD·SOXL 각각 별도 계좌로 계산)</li>
-<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수</li>
-<li><b>보유</b> 매도 없이 끝까지 보유, 소수점 매수 허용, 수수료·세금 미반영</li>
+<li><b>조건</b> CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날</li>
+<li><b>매수</b> 신호마다 해당 종목 1,000만 원. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음</li>
+<li><b>매도</b> 지수 60 이상에서 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 5%. 하루에 두 단계를 넘으면 두 번. 60 아래로 내려가면 단계 초기화</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수·매도</li>
+<li><b>현금</b> 판 돈은 이자 없이 계좌에 두고 평가액에 포함. 투자금은 밖에서 새로 넣은 돈만 셈</li>
+<li><b>기타</b> 소수점 매매 허용, 수수료·세금 미반영</li>
 <li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
 <li><b>환율</b> 매수·평가 모두 그날 원/달러 환율(야후 파이낸스 KRW=X 종가)로 환산, 환전 수수료 미반영</li>
 <li><b>기간</b> 2020-01-01부터 최신 거래일까지</li>
 <li><b>지수</b> CNN Fear &amp; Greed (2021-01까지 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
       </ul>
-      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-entry-TQQQ">—</span></p>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-daily-sell5-TQQQ">—</span></p>
     </section>
 
-    <details id="fg-extreme-fear-entry-trades">
-      <summary>매수 내역 전체</summary>
+    <details id="fg-extreme-fear-daily-sell5-trades">
+      <summary>매매 내역 전체</summary>
       <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
         <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
           <thead><tr>
-            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
-            <th data-field="px_TQQQ">TQQQ 체결가(원)</th><th data-field="px_QLD">QLD 체결가(원)</th><th data-field="px_SOXL">SOXL 체결가(원)</th><th data-field="amount">종목당 투자금</th>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(원)</th><th data-field="px_QLD">QLD 체결가(원)</th><th data-field="px_SOXL">SOXL 체결가(원)</th><th data-field="sold_TQQQ">TQQQ 매도액</th><th data-field="sold_QLD">QLD 매도액</th><th data-field="sold_SOXL">SOXL 매도액</th>
+          </tr></thead>
+          <tbody data-draw="st-trtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="fg-extreme-fear-daily-sell10" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily-sell10" data-tickers="TQQQ,QLD,SOXL" hidden>
+    <div class="stack-sm">
+      <h2>Extreme Fear인 날마다 1,000만 원씩 매수, 탐욕 구간에서 10%씩 단계 매도: TQQQ vs QLD vs SOXL (원화 기준)</h2>
+      <p class="muted">Extreme Fear인 날마다 1,000만 원씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 보유 수량의 10%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</b>회입니다.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card" id="fg-extreme-fear-daily-sell10-TQQQ-card">
+        <span class="tname"><span class="sw s0"></span>TQQQ</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span></span>
+      </div>
+
+      <div class="card" id="fg-extreme-fear-daily-sell10-QLD-card">
+        <span class="tname"><span class="sw s1"></span>QLD</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-QLD">—</span></span>
+      </div>
+
+      <div class="card" id="fg-extreme-fear-daily-sell10-SOXL-card">
+        <span class="tname"><span class="sw s2"></span>SOXL</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-SOXL">—</span></span>
+      </div>
+
+    </div>
+
+    <section id="fg-extreme-fear-daily-sell10-compare" class="stack-md">
+      <h3>종목별 비교</h3>
+      <p class="muted">월 적립은 같은 종목을 같은 총액으로 매월 첫 거래일에 나눠 산 경우입니다. 열 이름을 누르면 정렬됩니다.</p>
+      <div class="tablewrap">
+        <table data-source="strategies" data-row-key="id" data-sort-table="compare">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
+            <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(원)</th><th data-field="last_price">현재가(원)</th>
+          </tr></thead>
+          <tbody data-draw="st-compare"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-mult" class="stack-md">
+      <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
+      <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-dd" class="stack-md">
+      <h3>고점 대비 하락폭 (MDD)</h3>
+      <p class="muted">중간에 넣은 돈의 효과를 빼고 가격 변동만으로 만든 수익률 지수가 그때까지의 고점에서 얼마나 떨어져 있었는지입니다. 가장 깊은 곳이 MDD입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <div class="chart short" data-draw="st-dd" data-source="equity"></div>
+    </section>
+
+    <div class="row2">
+      <section id="fg-extreme-fear-daily-sell10-xirr" class="stack-md">
+        <h3>연환산 수익률: 신호 매수 vs 월 적립</h3>
+        <ul class="legend"><li>색 막대 = 신호 매수</li><li><span class="sw muted"></span>월 적립</li></ul>
+        <div class="bars" data-draw="st-xbars" data-source="strategies"></div>
+      </section>
+      <section id="fg-extreme-fear-daily-sell10-mddbars" class="stack-md">
+        <h3>MDD: 종목별</h3>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
+        <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
+      </section>
+    </div>
+    <section id="fg-extreme-fear-daily-sell10-fg" class="stack-md">
+      <h3>공포탐욕지수와 매수한 날</h3>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li><li><span class="dot s2"></span>매도 신호</li></ul>
+      <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
+      <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-years" class="stack-md">
+      <h3>연도별 성과</h3>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
+      <div class="tablewrap">
+        <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
+          <thead><tr>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="inv_TQQQ">TQQQ 누적 투자금</th><th data-field="inv_QLD">QLD 누적 투자금</th><th data-field="inv_SOXL">SOXL 누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+          </tr></thead>
+          <tbody data-draw="st-yrtable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-rules" class="stack-md">
+      <h3>매수 조건</h3>
+      <ul class="caveats">
+<li><b>조건</b> CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날</li>
+<li><b>매수</b> 신호마다 해당 종목 1,000만 원. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음</li>
+<li><b>매도</b> 지수 60 이상에서 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 10%. 하루에 두 단계를 넘으면 두 번. 60 아래로 내려가면 단계 초기화</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수·매도</li>
+<li><b>현금</b> 판 돈은 이자 없이 계좌에 두고 평가액에 포함. 투자금은 밖에서 새로 넣은 돈만 셈</li>
+<li><b>기타</b> 소수점 매매 허용, 수수료·세금 미반영</li>
+<li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
+<li><b>환율</b> 매수·평가 모두 그날 원/달러 환율(야후 파이낸스 KRW=X 종가)로 환산, 환전 수수료 미반영</li>
+<li><b>기간</b> 2020-01-01부터 최신 거래일까지</li>
+<li><b>지수</b> CNN Fear &amp; Greed (2021-01까지 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
+      </ul>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-daily-sell10-TQQQ">—</span></p>
+    </section>
+
+    <details id="fg-extreme-fear-daily-sell10-trades">
+      <summary>매매 내역 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
+          <thead><tr>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(원)</th><th data-field="px_QLD">QLD 체결가(원)</th><th data-field="px_SOXL">SOXL 체결가(원)</th><th data-field="sold_TQQQ">TQQQ 매도액</th><th data-field="sold_QLD">QLD 매도액</th><th data-field="sold_SOXL">SOXL 매도액</th>
           </tr></thead>
           <tbody data-draw="st-trtable"></tbody>
         </table>
@@ -368,8 +498,8 @@
   <section id="fg-extreme-fear-daily-usd" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily-usd" data-tickers="TQQQ,QLD,SOXL" hidden>
     <div class="stack-sm">
       <h2>Extreme Fear인 날마다 $10,000씩 매수: TQQQ vs QLD vs SOXL (달러 기준)</h2>
-      <p class="muted">공포탐욕지수 등급이 Extreme Fear인 모든 거래일에 한 종목에 $10,000씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
-      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날, 같은 금액을 넣었고 종목만 다릅니다. 종목마다 넣은 돈은 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</b>, 매수 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</b>회입니다.</p>
+      <p class="muted">Extreme Fear인 날마다 한 종목에 $10,000씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</b>회입니다.</p>
     </div>
 
     <div class="cards">
@@ -377,7 +507,7 @@
         <span class="tname"><span class="sw s0"></span>TQQQ</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-usd-TQQQ">—</span></span>
       </div>
 
@@ -385,7 +515,7 @@
         <span class="tname"><span class="sw s1"></span>QLD</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-usd-QLD">—</span></span>
       </div>
 
@@ -393,7 +523,7 @@
         <span class="tname"><span class="sw s2"></span>SOXL</span>
         <span class="lab">연환산 수익률</span>
         <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span>배)</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span>배)</span>
         <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-usd-SOXL">—</span></span>
       </div>
 
@@ -405,10 +535,10 @@
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="compare">
           <thead><tr>
-            <th data-field="ticker">종목</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
             <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
-            <th data-field="worst_pct">최악 평가수익률</th><th data-field="avg_cost">평균 단가(달러)</th><th data-field="last_price">현재가(달러)</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(달러)</th><th data-field="last_price">현재가(달러)</th>
           </tr></thead>
           <tbody data-draw="st-compare"></tbody>
         </table>
@@ -437,13 +567,13 @@
       </section>
       <section id="fg-extreme-fear-daily-usd-mddbars" class="stack-md">
         <h3>MDD: 종목별</h3>
-        <p class="muted">종목 하나만 들고 가는 계좌라 MDD는 그 종목의 가격 낙폭과 같습니다. 언제 샀는지와 상관이 없어 월 적립도 같은 값입니다.</p>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
         <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
       </section>
     </div>
     <section id="fg-extreme-fear-daily-usd-fg" class="stack-md">
       <h3>공포탐욕지수와 매수한 날</h3>
-      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
       <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
       <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
@@ -451,12 +581,11 @@
 
     <section id="fg-extreme-fear-daily-usd-years" class="stack-md">
       <h3>연도별 성과</h3>
-      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 종목 1개 기준입니다.</p>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
       <div class="tablewrap">
         <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
           <thead><tr>
-            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
-            <th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th><th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
           </tr></thead>
           <tbody data-draw="st-yrtable"></tbody>
         </table>
@@ -479,12 +608,12 @@
     </section>
 
     <details id="fg-extreme-fear-daily-usd-trades">
-      <summary>매수 내역 전체</summary>
+      <summary>매매 내역 전체</summary>
       <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
         <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
           <thead><tr>
-            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
-            <th data-field="px_TQQQ">TQQQ 체결가(달러)</th><th data-field="px_QLD">QLD 체결가(달러)</th><th data-field="px_SOXL">SOXL 체결가(달러)</th><th data-field="amount">종목당 투자금</th>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(달러)</th><th data-field="px_QLD">QLD 체결가(달러)</th><th data-field="px_SOXL">SOXL 체결가(달러)</th>
           </tr></thead>
           <tbody data-draw="st-trtable"></tbody>
         </table>
@@ -492,64 +621,64 @@
     </details>
   </section>
 
-  <section id="fg-extreme-fear-entry-usd" class="tab" role="tabpanel" data-sid="fg-extreme-fear-entry-usd" data-tickers="TQQQ,QLD,SOXL" hidden>
+  <section id="fg-extreme-fear-daily-sell5-usd" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily-sell5-usd" data-tickers="TQQQ,QLD,SOXL" hidden>
     <div class="stack-sm">
-      <h2>Extreme Fear 진입일에만 $10,000씩 매수: TQQQ vs QLD vs SOXL (달러 기준)</h2>
-      <p class="muted">공포탐욕지수가 Extreme Fear로 새로 들어선 첫날에만 한 종목에 $10,000씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다.</p>
-      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날, 같은 금액을 넣었고 종목만 다릅니다. 종목마다 넣은 돈은 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</b>, 매수 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</b>회입니다.</p>
+      <h2>Extreme Fear인 날마다 $10,000씩 매수, 탐욕 구간에서 5%씩 단계 매도: TQQQ vs QLD vs SOXL (달러 기준)</h2>
+      <p class="muted">Extreme Fear인 날마다 $10,000씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 보유 수량의 5%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</b>회입니다.</p>
     </div>
 
     <div class="cards">
-      <div class="card" id="fg-extreme-fear-entry-usd-TQQQ-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-usd-TQQQ-card">
         <span class="tname"><span class="sw s0"></span>TQQQ</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span></span>
       </div>
 
-      <div class="card" id="fg-extreme-fear-entry-usd-QLD-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-usd-QLD-card">
         <span class="tname"><span class="sw s1"></span>QLD</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-usd-QLD">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-usd-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-usd-QLD">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-usd-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-usd-QLD">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-QLD">—</span></span>
       </div>
 
-      <div class="card" id="fg-extreme-fear-entry-usd-SOXL-card">
+      <div class="card" id="fg-extreme-fear-daily-sell5-usd-SOXL-card">
         <span class="tname"><span class="sw s2"></span>SOXL</span>
         <span class="lab">연환산 수익률</span>
-        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry-usd-SOXL">—</span>
-        <span class="lab">평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry-usd-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry-usd-SOXL">—</span>배)</span>
-        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-entry-usd-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry-usd-SOXL">—</span></span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell5-usd-SOXL">—</span></span>
       </div>
 
     </div>
 
-    <section id="fg-extreme-fear-entry-usd-compare" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-compare" class="stack-md">
       <h3>종목별 비교</h3>
       <p class="muted">월 적립은 같은 종목을 같은 총액으로 매월 첫 거래일에 나눠 산 경우입니다. 열 이름을 누르면 정렬됩니다.</p>
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="compare">
           <thead><tr>
-            <th data-field="ticker">종목</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
             <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
-            <th data-field="worst_pct">최악 평가수익률</th><th data-field="avg_cost">평균 단가(달러)</th><th data-field="last_price">현재가(달러)</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(달러)</th><th data-field="last_price">현재가(달러)</th>
           </tr></thead>
           <tbody data-draw="st-compare"></tbody>
         </table>
       </div>
     </section>
 
-    <section id="fg-extreme-fear-entry-usd-mult" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-mult" class="stack-md">
       <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
       <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
       <div class="chart" data-draw="st-mult" data-source="equity"></div>
     </section>
 
-    <section id="fg-extreme-fear-entry-usd-dd" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-dd" class="stack-md">
       <h3>고점 대비 하락폭 (MDD)</h3>
       <p class="muted">중간에 넣은 돈의 효과를 빼고 가격 변동만으로 만든 수익률 지수가 그때까지의 고점에서 얼마나 떨어져 있었는지입니다. 가장 깊은 곳이 MDD입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
@@ -557,61 +686,190 @@
     </section>
 
     <div class="row2">
-      <section id="fg-extreme-fear-entry-usd-xirr" class="stack-md">
+      <section id="fg-extreme-fear-daily-sell5-usd-xirr" class="stack-md">
         <h3>연환산 수익률: 신호 매수 vs 월 적립</h3>
         <ul class="legend"><li>색 막대 = 신호 매수</li><li><span class="sw muted"></span>월 적립</li></ul>
         <div class="bars" data-draw="st-xbars" data-source="strategies"></div>
       </section>
-      <section id="fg-extreme-fear-entry-usd-mddbars" class="stack-md">
+      <section id="fg-extreme-fear-daily-sell5-usd-mddbars" class="stack-md">
         <h3>MDD: 종목별</h3>
-        <p class="muted">종목 하나만 들고 가는 계좌라 MDD는 그 종목의 가격 낙폭과 같습니다. 언제 샀는지와 상관이 없어 월 적립도 같은 값입니다.</p>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
         <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
       </section>
     </div>
-    <section id="fg-extreme-fear-entry-usd-fg" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-fg" class="stack-md">
       <h3>공포탐욕지수와 매수한 날</h3>
-      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
-      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li><li><span class="dot s2"></span>매도 신호</li></ul>
       <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
       <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
     </section>
 
-    <section id="fg-extreme-fear-entry-usd-years" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-years" class="stack-md">
       <h3>연도별 성과</h3>
-      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 종목 1개 기준입니다.</p>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
       <div class="tablewrap">
         <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
           <thead><tr>
-            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
-            <th data-field="invested_cum">누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="inv_TQQQ">TQQQ 누적 투자금</th><th data-field="inv_QLD">QLD 누적 투자금</th><th data-field="inv_SOXL">SOXL 누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
           </tr></thead>
           <tbody data-draw="st-yrtable"></tbody>
         </table>
       </div>
     </section>
 
-    <section id="fg-extreme-fear-entry-usd-rules" class="stack-md">
+    <section id="fg-extreme-fear-daily-sell5-usd-rules" class="stack-md">
       <h3>매수 조건</h3>
       <ul class="caveats">
-<li><b>조건</b> 전날은 Extreme Fear가 아니고 당일 Extreme Fear가 된 날 (연속 구간의 첫날)</li>
-<li><b>매수</b> 신호마다 해당 종목 $10,000 (TQQQ·QLD·SOXL 각각 별도 계좌로 계산)</li>
-<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수</li>
-<li><b>보유</b> 매도 없이 끝까지 보유, 소수점 매수 허용, 수수료·세금 미반영</li>
+<li><b>조건</b> CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날</li>
+<li><b>매수</b> 신호마다 해당 종목 $10,000. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음</li>
+<li><b>매도</b> 지수 60 이상에서 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 5%. 하루에 두 단계를 넘으면 두 번. 60 아래로 내려가면 단계 초기화</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수·매도</li>
+<li><b>현금</b> 판 돈은 이자 없이 계좌에 두고 평가액에 포함. 투자금은 밖에서 새로 넣은 돈만 셈</li>
+<li><b>기타</b> 소수점 매매 허용, 수수료·세금 미반영</li>
 <li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
 <li><b>환율</b> 달러로 계산, 환율 미반영</li>
 <li><b>기간</b> 2020-01-01부터 최신 거래일까지</li>
 <li><b>지수</b> CNN Fear &amp; Greed (2021-01까지 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
       </ul>
-      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-entry-usd-TQQQ">—</span></p>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-daily-sell5-usd-TQQQ">—</span></p>
     </section>
 
-    <details id="fg-extreme-fear-entry-usd-trades">
-      <summary>매수 내역 전체</summary>
+    <details id="fg-extreme-fear-daily-sell5-usd-trades">
+      <summary>매매 내역 전체</summary>
       <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
         <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
           <thead><tr>
-            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
-            <th data-field="px_TQQQ">TQQQ 체결가(달러)</th><th data-field="px_QLD">QLD 체결가(달러)</th><th data-field="px_SOXL">SOXL 체결가(달러)</th><th data-field="amount">종목당 투자금</th>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(달러)</th><th data-field="px_QLD">QLD 체결가(달러)</th><th data-field="px_SOXL">SOXL 체결가(달러)</th><th data-field="sold_TQQQ">TQQQ 매도액</th><th data-field="sold_QLD">QLD 매도액</th><th data-field="sold_SOXL">SOXL 매도액</th>
+          </tr></thead>
+          <tbody data-draw="st-trtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="fg-extreme-fear-daily-sell10-usd" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily-sell10-usd" data-tickers="TQQQ,QLD,SOXL" hidden>
+    <div class="stack-sm">
+      <h2>Extreme Fear인 날마다 $10,000씩 매수, 탐욕 구간에서 10%씩 단계 매도: TQQQ vs QLD vs SOXL (달러 기준)</h2>
+      <p class="muted">Extreme Fear인 날마다 $10,000씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 보유 수량의 10%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</b>회입니다.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card" id="fg-extreme-fear-daily-sell10-usd-TQQQ-card">
+        <span class="tname"><span class="sw s0"></span>TQQQ</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span></span>
+      </div>
+
+      <div class="card" id="fg-extreme-fear-daily-sell10-usd-QLD-card">
+        <span class="tname"><span class="sw s1"></span>QLD</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-QLD">—</span></span>
+      </div>
+
+      <div class="card" id="fg-extreme-fear-daily-sell10-usd-SOXL-card">
+        <span class="tname"><span class="sw s2"></span>SOXL</span>
+        <span class="lab">연환산 수익률</span>
+        <span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span>
+        <span class="lab">넣은 돈 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span> → 평가액 <span class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span> (투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span>배)</span>
+        <span class="lab">MDD <span class="num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span> · 월 적립 연환산 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily-sell10-usd-SOXL">—</span></span>
+      </div>
+
+    </div>
+
+    <section id="fg-extreme-fear-daily-sell10-usd-compare" class="stack-md">
+      <h3>종목별 비교</h3>
+      <p class="muted">월 적립은 같은 종목을 같은 총액으로 매월 첫 거래일에 나눠 산 경우입니다. 열 이름을 누르면 정렬됩니다.</p>
+      <div class="tablewrap">
+        <table data-source="strategies" data-row-key="id" data-sort-table="compare">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
+            <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가(달러)</th><th data-field="last_price">현재가(달러)</th>
+          </tr></thead>
+          <tbody data-draw="st-compare"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-usd-mult" class="stack-md">
+      <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
+      <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-usd-dd" class="stack-md">
+      <h3>고점 대비 하락폭 (MDD)</h3>
+      <p class="muted">중간에 넣은 돈의 효과를 빼고 가격 변동만으로 만든 수익률 지수가 그때까지의 고점에서 얼마나 떨어져 있었는지입니다. 가장 깊은 곳이 MDD입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <div class="chart short" data-draw="st-dd" data-source="equity"></div>
+    </section>
+
+    <div class="row2">
+      <section id="fg-extreme-fear-daily-sell10-usd-xirr" class="stack-md">
+        <h3>연환산 수익률: 신호 매수 vs 월 적립</h3>
+        <ul class="legend"><li>색 막대 = 신호 매수</li><li><span class="sw muted"></span>월 적립</li></ul>
+        <div class="bars" data-draw="st-xbars" data-source="strategies"></div>
+      </section>
+      <section id="fg-extreme-fear-daily-sell10-usd-mddbars" class="stack-md">
+        <h3>MDD: 종목별</h3>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
+        <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
+      </section>
+    </div>
+    <section id="fg-extreme-fear-daily-sell10-usd-fg" class="stack-md">
+      <h3>공포탐욕지수와 매수한 날</h3>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수(또는 매도) 신호가 난 날이고, 체결은 다음 거래일 시가입니다. 아래 막대는 해마다 매수한 날 수입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li><li><span class="dot s2"></span>매도 신호</li></ul>
+      <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
+      <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-usd-years" class="stack-md">
+      <h3>연도별 성과</h3>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
+      <div class="tablewrap">
+        <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
+          <thead><tr>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="inv_TQQQ">TQQQ 누적 투자금</th><th data-field="inv_QLD">QLD 누적 투자금</th><th data-field="inv_SOXL">SOXL 누적 투자금</th><th data-field="yr_TQQQ">TQQQ 그해 수익률</th><th data-field="yr_QLD">QLD 그해 수익률</th><th data-field="yr_SOXL">SOXL 그해 수익률</th><th data-field="ret_TQQQ">TQQQ 누적 수익률</th><th data-field="ret_QLD">QLD 누적 수익률</th><th data-field="ret_SOXL">SOXL 누적 수익률</th>
+          </tr></thead>
+          <tbody data-draw="st-yrtable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-sell10-usd-rules" class="stack-md">
+      <h3>매수 조건</h3>
+      <ul class="caveats">
+<li><b>조건</b> CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날</li>
+<li><b>매수</b> 신호마다 해당 종목 $10,000. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음</li>
+<li><b>매도</b> 지수 60 이상에서 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 10%. 하루에 두 단계를 넘으면 두 번. 60 아래로 내려가면 단계 초기화</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수·매도</li>
+<li><b>현금</b> 판 돈은 이자 없이 계좌에 두고 평가액에 포함. 투자금은 밖에서 새로 넣은 돈만 셈</li>
+<li><b>기타</b> 소수점 매매 허용, 수수료·세금 미반영</li>
+<li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
+<li><b>환율</b> 달러로 계산, 환율 미반영</li>
+<li><b>기간</b> 2020-01-01부터 최신 거래일까지</li>
+<li><b>지수</b> CNN Fear &amp; Greed (2021-01까지 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
+      </ul>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-daily-sell10-usd-TQQQ">—</span></p>
+    </section>
+
+    <details id="fg-extreme-fear-daily-sell10-usd-trades">
+      <summary>매매 내역 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
+          <thead><tr>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th><th data-field="px_TQQQ">TQQQ 체결가(달러)</th><th data-field="px_QLD">QLD 체결가(달러)</th><th data-field="px_SOXL">SOXL 체결가(달러)</th><th data-field="sold_TQQQ">TQQQ 매도액</th><th data-field="sold_QLD">QLD 매도액</th><th data-field="sold_SOXL">SOXL 매도액</th>
           </tr></thead>
           <tbody data-draw="st-trtable"></tbody>
         </table>
@@ -624,12 +882,14 @@
     <summary>계산 방식과 주의할 점</summary>
     <ul class="caveats" style="margin-top:var(--cds-gap-md)">
       <li>신호는 장 마감 후 확정된 값으로 판단하고, 매수는 다음 거래일 시가에 체결한 것으로 계산했습니다. 신호가 난 날 종가에 사는 것은 불가능하기 때문입니다.</li>
-      <li>한 번 산 주식은 팔지 않습니다. 소수점 주식 매수를 허용했고, 수수료·세금·환전 비용은 넣지 않았습니다.</li>
+      <li>"매일 매수" 탭은 한 번 산 주식을 팔지 않습니다. 소수점 주식 매매를 허용했고, 수수료·세금·환전 비용은 넣지 않았습니다.</li>
+      <li>"단계 매도" 탭은 공포탐욕지수가 60 이상일 때 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 5%(또는 10%)를 다음 거래일 시가에 팝니다. 하루에 두 단계를 넘으면 두 번 팝니다. 지수가 60 아래로 내려가면 단계가 초기화돼 다시 60부터 셉니다. 판 돈은 이자 없이 현금으로 두었다가 다음 매수 때 먼저 쓰고, 모자라는 만큼만 새 돈을 넣습니다. 그래서 이 탭의 "넣은 돈"은 밖에서 새로 넣은 돈만이고, 평가액에는 남은 현금이 포함됩니다.</li>
       <li>주가는 야후 파이낸스 수정주가(분할·배당 반영)입니다.</li>
       <li>원화 탭: 매수할 때는 체결일의 원/달러 환율(야후 파이낸스 KRW=X 종가)로 천만 원을 달러로 바꿔 샀고, 평가액도 그날 환율로 원화로 환산했습니다. 그래서 수익률에는 환율 변동이 들어 있습니다. 한국 휴장일처럼 그날 환율이 없으면 직전 환율을 썼습니다. 달러 탭은 같은 신호로 종목당 $10,000씩 사서 달러로만 계산했습니다. 두 탭의 수익률 차이가 곧 환율 효과입니다.</li>
       <li>분석 기간은 2020-01-01부터 최신 거래일까지입니다. 공포탐욕지수는 2021년 1월까지가 공개 아카이브, 그 뒤는 CNN 공식 값입니다(whit3rabbit/fear-greed-data). 아카이브에는 2020-06-05 ~ 2020-07-09가 비어 있어 그 기간엔 신호가 없습니다.</li>
-      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. 계좌마다 종목이 하나뿐이라 MDD는 첫 매수 이후 그 종목의 가격 낙폭과 같고, 매수 시점과 상관이 없어 월 적립과도 같습니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
+      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. 매도가 없는 계좌는 종목이 하나뿐이라 MDD가 첫 매수 이후 그 종목의 가격 낙폭과 같고, 매수 시점과 상관이 없어 월 적립과도 같습니다. 매도하는 계좌는 현금 비중만큼 낙폭이 줄어듭니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
       <li>"매월 나눠 매수"는 전략이 실제로 쓴 총액을 같은 기간의 매월 첫 거래일 시가에 똑같이 나눠 산 경우입니다. 돈이 들어가는 시점이 달라 누적 투자금 곡선은 서로 다릅니다.</li>
+      <li>제외한 전략: "Extreme Fear 첫날만 매수"(연속 구간의 첫날에만 매수)는 매일 매수보다 성과가 좋지 않아 2026-11-22에 뺐습니다.</li>
       <li>3배 레버리지 ETF는 오래 들고 있으면 기초지수와 크게 다르게 움직입니다. 2020년 이후에는 코로나 폭락(2020), 금리 인상기 하락(2022) 같은 큰 하락장이 들어 있습니다.</li>
     </ul>
   </details>
@@ -719,10 +979,11 @@ window.BX = (function () {
       svg.append('path').datum(s.points).attr('d', line)
         .style('fill', 'none').style('stroke', s.color).style('stroke-width', s.width || 2).style('stroke-linejoin', 'round');
     }
-    if (o.markers) {
-      svg.append('g').selectAll('circle').data(o.markers.points.filter((p) => p[1] != null)).join('circle')
+    const marks = [].concat(o.markers || []);
+    for (const mk of marks) {
+      svg.append('g').selectAll('circle').data(mk.points.filter((p) => p[1] != null)).join('circle')
         .attr('cx', (p) => x(p[0])).attr('cy', (p) => y(p[1])).attr('r', 3.2)
-        .style('fill', o.markers.color).style('stroke', 'var(--color-bg)').style('stroke-width', 1);
+        .style('fill', mk.color).style('stroke', 'var(--color-bg)').style('stroke-width', 1);
     }
 
     // 툴팁
@@ -746,9 +1007,9 @@ window.BX = (function () {
         const t = document.createElement('span'); t.textContent = `${r.s.name} ${o.tipFmt ? o.tipFmt(r.p[1], r.s, r.p) : o.yFmt(r.p[1])}`;
         row.append(sw, t); return row;
       });
-      if (o.markers) {
-        const hit = o.markers.points.find((p) => +p[0] === +d0);
-        if (hit) { const r = document.createElement('span'); r.className = 'r'; r.textContent = o.markers.name; lines.push(r); }
+      for (const mk of marks) {
+        const hit = mk.points.find((p) => Math.abs(p[0] - d0) < 4 * 864e5);
+        if (hit) { const r = document.createElement('span'); r.className = 'r'; r.textContent = mk.name + ' ' + day(hit[0]); lines.push(r); }
       }
       tip.replaceChildren(head, ...lines); tip.hidden = false;
       const tw = tip.offsetWidth, px = x(d0);
@@ -943,12 +1204,12 @@ window.BX = (function () {
     tb.replaceChildren(...BX.sorted('compare', rows, 'xirr_pct', 'desc').map((s) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(s.id);
       const c = s.currency;
-      tr.append(BX.td(s.ticker), BX.td(F.usd(s.value, c)),
+      tr.append(BX.td(s.ticker), BX.td(F.usd(s.invested, c)), BX.td(F.usd(s.value, c)),
         BX.td(F.pct(s.ret_pct), BX.toneCls(s.ret_pct)), BX.td(F.pct(s.xirr_pct), BX.toneCls(s.xirr_pct)),
         BX.td(F.pct(s.dca_xirr_pct), BX.toneCls(s.dca_xirr_pct)),
         BX.td((s.xirr_diff_pp > 0 ? '+' : '') + F.num1(s.xirr_diff_pp), BX.toneCls(s.xirr_diff_pp)),
         BX.td(F.pct(s.mdd_pct), 'bad'), BX.td(s.mdd_peak), BX.td(s.mdd_trough), BX.td(s.mdd_recovered),
-        BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)),
+        BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)), BX.td(F.int(s.n_sells)), BX.td(F.usd(s.cash, c)),
         BX.td(F.usd2(s.avg_cost, c)), BX.td(F.usd2(s.last_price, c)));
       return tr;
     }));
@@ -971,19 +1232,33 @@ window.BX = (function () {
       label: '공포탐욕지수와 매수 신호', yDomain: [0, 100], yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
       bands: [{ y0: 0, y1: 25, fill: 'var(--color-bad)' }],
       series: [{ name: '지수', color: BX.color(0), points: pts, width: 1.2 }],
-      markers: { name: '매수 신호', color: BX.color(1), points: tr.rows.map((t) => [BX.parse(t.signal_date), t.indicator]) },
+      markers: [
+        { name: '매수 신호', color: BX.color(1), points: tr.rows.filter((t) => t.side === '매수').map((t) => [BX.parse(t.signal_date), t.indicator]) },
+        { name: '매도 신호', color: BX.color(2), points: tr.rows.filter((t) => t.side !== '매수').map((t) => [BX.parse(t.signal_date), t.indicator]) },
+      ].filter((m) => m.points.length),
     });
   });
+
+  // 머리글(th data-field)이 정한 열을 그대로 채운다. 열 이름 앞부분으로 서식을 고른다.
+  const cellFor = (f, row, cur) => {
+    const v = row[f];
+    if (/^(yr_|ret_)/.test(f)) return BX.td(F.pct(v), BX.toneCls(v));
+    if (/^(invested|inv_|amount|sold_)/.test(f)) return BX.td(F.usd(v, cur));
+    if (/^px_/.test(f)) return BX.td(F.usd2(v, cur));
+    if (f === 'n_signals') return BX.td(F.int(v));
+    if (f === 'indicator') return BX.td(v == null ? '—' : v.toFixed(1));
+    return BX.td(v == null ? '—' : String(v));
+  };
+  const fieldsOf = (tb) => [...tb.closest('table').querySelectorAll('th[data-field]')].map((h) => h.dataset.field);
 
   dash.draw('st-yrtable', (tb) => {
     const tab = BX.sidOf(tb), cur = BX.curOf(tab);
     const { st, rows } = rowsFor('yearly', tab);
     if (st !== 'ok') { tb.replaceChildren(); return; }
-    const retCols = [...tb.closest('table').querySelectorAll('th[data-field^="yr_"], th[data-field^="ret_"]')].map((h) => h.dataset.field);
+    const fs = fieldsOf(tb);
     tb.replaceChildren(...BX.sorted('yearly', rows, 'year', 'asc').map((y) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(y.tab, y.year);
-      tr.append(BX.td(String(y.year)), BX.td(F.int(y.n_signals)), BX.td(F.usd(y.invested_year, cur)), BX.td(F.usd(y.invested_cum, cur)),
-        ...retCols.map((c) => BX.td(F.pct(y[c]), BX.toneCls(y[c]))));
+      tr.append(...fs.map((f) => cellFor(f, y, cur)));
       return tr;
     }));
   });
@@ -992,11 +1267,10 @@ window.BX = (function () {
     const tab = BX.sidOf(tb), cur = BX.curOf(tab);
     const { st, rows } = rowsFor('trades', tab);
     if (st !== 'ok') { tb.replaceChildren(); return; }
-    const pxCols = [...tb.closest('table').querySelectorAll('th[data-field^="px_"]')].map((h) => h.dataset.field);
+    const fs = fieldsOf(tb);
     tb.replaceChildren(...BX.sorted('trades', rows, 'signal_date', 'desc').map((t) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(t.tab, t.signal_date);
-      tr.append(BX.td(t.signal_date), BX.td(t.exec_date), BX.td(t.indicator == null ? '—' : t.indicator.toFixed(1)),
-        ...pxCols.map((c) => BX.td(F.usd2(t[c], cur))), BX.td(F.usd(t.amount, cur)));
+      tr.append(...fs.map((f) => cellFor(f, t, cur)));
       return tr;
     }));
   });

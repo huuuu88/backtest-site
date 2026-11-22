@@ -2,7 +2,7 @@
     <div class="stack-sm">
       <h2>{{TITLE}}</h2>
       <p class="muted">{{SUMMARY}}</p>
-      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날, 같은 금액을 넣었고 종목만 다릅니다. 종목마다 넣은 돈은 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{FIRST_ID}}">—</b>, 매수 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id={{FIRST_ID}}">—</b>회입니다.</p>
+      <p class="lead">세 종목을 각각 별도 계좌로 계산했습니다. 같은 날 같은 금액어치를 샀고 종목만 다릅니다. 매수는 <b class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id={{FIRST_ID}}">—</b>회입니다.</p>
     </div>
 
     <div class="cards">
@@ -15,10 +15,10 @@
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="compare">
           <thead><tr>
-            <th data-field="ticker">종목</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="ticker">종목</th><th data-field="invested">넣은 돈</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
             <th data-field="mdd_pct">MDD</th><th data-field="mdd_peak">MDD 고점</th><th data-field="mdd_trough">MDD 저점</th><th data-field="mdd_recovered">MDD 회복일</th>
-            <th data-field="worst_pct">최악 평가수익률</th><th data-field="avg_cost">평균 단가({{CUR}})</th><th data-field="last_price">현재가({{CUR}})</th>
+            <th data-field="worst_pct">최악 평가수익률</th><th data-field="n_sells">매도 횟수</th><th data-field="cash">보유 현금</th><th data-field="avg_cost">평균 매수 단가({{CUR}})</th><th data-field="last_price">현재가({{CUR}})</th>
           </tr></thead>
           <tbody data-draw="st-compare"></tbody>
         </table>
@@ -47,19 +47,18 @@
       </section>
       <section id="{{SID}}-mddbars" class="stack-md">
         <h3>MDD: 종목별</h3>
-        <p class="muted">종목 하나만 들고 가는 계좌라 MDD는 그 종목의 가격 낙폭과 같습니다. 언제 샀는지와 상관이 없어 월 적립도 같은 값입니다.</p>
+        <p class="muted">매도가 없는 계좌는 MDD가 그 종목의 가격 낙폭과 같습니다(월 적립도 같은 값). 매도하는 계좌는 들고 있는 현금만큼 낙폭이 줄어듭니다.</p>
         <div class="bars" data-draw="st-mbars" data-source="strategies"></div>
       </section>
     </div>
 {{FG}}
     <section id="{{SID}}-years" class="stack-md">
       <h3>연도별 성과</h3>
-      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 종목 1개 기준입니다.</p>
+      <p class="muted">그해 수익률은 1월 1일부터 12월 31일까지의 수익률입니다. 그해 새로 넣은 돈의 효과는 빼고 들고 있던 종목의 가격 변동만 봅니다(첫 해는 첫 매수일부터). 누적 수익률은 2020년부터 그해 말까지 넣은 돈 전체 대비 연말 평가 수익률입니다. 투자금은 밖에서 새로 넣은 돈입니다.</p>
       <div class="tablewrap">
         <table data-source="yearly" data-row-key="tab,year" data-sort-table="yearly">
           <thead><tr>
-            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
-            <th data-field="invested_cum">누적 투자금</th>{{TH_RET}}
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th>{{TH_INV}}{{TH_RET}}
           </tr></thead>
           <tbody data-draw="st-yrtable"></tbody>
         </table>
@@ -75,12 +74,12 @@
     </section>
 
     <details id="{{SID}}-trades">
-      <summary>매수 내역 전체</summary>
+      <summary>매매 내역 전체</summary>
       <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
         <table data-source="trades" data-row-key="tab,signal_date" data-sort-table="trades">
           <thead><tr>
-            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
-            {{TH_PX}}<th data-field="amount">종목당 투자금</th>
+            <th data-field="signal_date">신호일</th><th data-field="side">구분</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="amount">매수 금액</th>{{TH_PX}}
           </tr></thead>
           <tbody data-draw="st-trtable"></tbody>
         </table>
