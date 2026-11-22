@@ -7,7 +7,7 @@
   equity      전략×주(週) 누적 투자금·평가액 (매주 마지막 거래일 + 마지막 날)
   trades      전략×신호일 매수 내역 (종목별 체결가는 px_<티커> 열)
   fear_greed  공포탐욕지수 일별
-퍼센트 값은 % 단위(31.4 = 31.4%), 금액은 달러.
+퍼센트 값은 % 단위(31.4 = 31.4%), 금액은 strategies.currency 통화(현재 원화).
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def build_rows(results: list[dict], ctx) -> dict[str, list[dict]]:
         k, sid = r["kpi"], r["id"]
         gap = None if k["xirr"] is None or k["dca_xirr"] is None else (k["xirr"] - k["dca_xirr"]) * 100
         strategies.append({
-            "id": sid, "title": r["title"], "short": r["short"], "group": r["group"],
+            "id": sid, "title": r["title"], "short": r["short"], "group": r["group"], "currency": r["currency"],
             "start": r["period"]["start"], "end": r["period"]["end"],
             "n_signals": k["n_signals"], "n_buys": k["n_buys"],
             "invested": round(k["invested"]), "value": round(k["value"]), "profit": round(k["profit"]),
@@ -113,7 +113,7 @@ NOTES = {
     "tickers": "전략·종목별 요약.",
     "yearly": "전략·연도별 신호 일수, 투자금, 연말 평가액과 누적 수익률.",
     "equity": "전략별 누적 투자금과 평가액, 매주 마지막 거래일 기준.",
-    "trades": "신호일별 매수 내역. 신호 다음 거래일 시가에 체결. px_<티커> 는 체결가.",
+    "trades": "신호일별 매수 내역. 신호 다음 거래일 시가에 체결. px_<티커> 는 원화로 환산한 체결가.",
     "fear_greed": "CNN 공포탐욕지수 일별 값. whit3rabbit/fear-greed-data 의 fear-greed.csv + CNN 최신값 보충.",
 }
 
@@ -127,7 +127,7 @@ def render_page(strategies, results) -> str:
     for s, r in zip(strategies, results):
         tabs.append(f'<button type="button" role="tab" data-tab="{e(s.id)}" aria-selected="false">{e(r["short"])}</button>')
         rules = "\n".join(f"<li><b>{e(k)}</b> {e(v)}</li>" for k, v in s.rules)
-        th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가</th>' for t in s.tickers)
+        th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가(원)</th>' for t in s.tickers)
         sections.append(section
                         .replace("{{SID}}", e(s.id)).replace("{{TITLE}}", e(s.title))
                         .replace("{{SUMMARY}}", e(s.summary)).replace("{{RULES}}", rules)

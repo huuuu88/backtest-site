@@ -2,7 +2,7 @@
     <div class="stack-sm">
       <h2>{{TITLE}}</h2>
       <p class="muted">{{SUMMARY}}</p>
-      <p class="lead">총 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{SID}}">—</b>를 넣어 지금 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id={{SID}}">—</b>가 됐습니다.
+      <p class="lead">총 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{SID}}">—</b>을 넣어 지금 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id={{SID}}">—</b>이 됐습니다.
         연환산 수익률은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="xirr_pct" data-where="id={{SID}}">—</b>로,
         같은 돈을 매월 나눠 샀을 때(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id={{SID}}">—</b>)보다
         <b class="num" data-draw="st-num" data-fmt="num1" data-source="strategies" data-field="xirr_gap_pp" data-where="id={{SID}}">—</b>%p
@@ -50,7 +50,7 @@
             <th data-field="ticker">종목</th><th data-field="n_buys">매수</th><th data-field="invested">투자금</th>
             <th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th><th data-field="xirr_pct">연환산</th>
             <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="worst_pct">최악 평가수익률</th>
-            <th data-field="avg_cost">평균 단가</th><th data-field="last_price">현재가</th>
+            <th data-field="avg_cost">평균 단가(원)</th><th data-field="last_price">현재가(원)</th>
           </tr></thead>
           <tbody data-draw="st-tktable"></tbody>
         </table>

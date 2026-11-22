@@ -36,6 +36,7 @@ class Strategy:
     indicator: Indicator | None = None
     short: str = ""                # 탭에 쓰는 짧은 이름
     indicator_key: str | None = None  # 대시보드 지표 데이터 이름 (예: "fear_greed")
+    currency: str = "USD"          # "KRW" 면 주가를 그날 원/달러 환율로 환산해 원화로 계산
 
 
 # ---------------------------------------------------------------- metrics
@@ -189,7 +190,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
 
     return {
         "id": s.id, "group": s.group, "title": s.title, "summary": s.summary,
-        "short": s.short or s.title, "indicator_key": s.indicator_key,
+        "short": s.short or s.title, "indicator_key": s.indicator_key, "currency": s.currency,
         "rules": [list(x) for x in s.rules], "tickers": s.tickers, "amount": s.amount,
         "period": {"start": idx[0].strftime("%Y-%m-%d"), "end": end.strftime("%Y-%m-%d")},
         "kpi": {**{k: (r(v) if not isinstance(v, str) else v) for k, v in total.items()},

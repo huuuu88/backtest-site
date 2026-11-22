@@ -34,6 +34,10 @@ class Context:
             self._prices[ticker] = data.load_prices(ticker, self.update)
         return self._prices[ticker]
 
+    def prices_in(self, ticker, currency):
+        px = self.prices(ticker)
+        return data.to_krw(px, self.prices("KRW=X")) if currency == "KRW" else px
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -44,11 +48,11 @@ def main():
     strategies, results = [], []
     for mod in MODULES:
         for s in mod.build(ctx):
-            res = run(s, {t: ctx.prices(t) for t in s.tickers})
+            res = run(s, {t: ctx.prices_in(t, s.currency) for t in s.tickers})
             strategies.append(s)
             results.append(res)
             k = res["kpi"]
-            print(f"[{s.id}] 매수 {k['n_buys']}건, 투자 ${k['invested']:,.0f} → ${k['value']:,.0f} ({k['ret']:+.1%})")
+            print(f"[{s.id}] 매수 {k['n_buys']}건, 투자 {k['invested']:,.0f} → {k['value']:,.0f} {s.currency} ({k['ret']:+.1%})")
 
     out = write_dashboard(strategies, results, ctx, built_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"))
     print(f"완료: {out}")
