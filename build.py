@@ -35,8 +35,7 @@ class Context:
         return self._prices[ticker]
 
     def prices_in(self, ticker, currency):
-        px = self.prices(ticker)
-        return data.to_krw(px, self.prices("KRW=X")) if currency == "KRW" else px
+        return self.prices(ticker)  # 달러로만 계산 (원화 환산 버전은 2026-11-22 삭제)
 
 
 def main():

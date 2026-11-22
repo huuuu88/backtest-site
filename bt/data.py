@@ -100,13 +100,3 @@ def load_prices(ticker: str, update: bool = True) -> pd.DataFrame:
     if cached is None:
         raise RuntimeError(f"{ticker} 캐시가 없습니다 (update=True 로 실행하세요)")
     return cached
-
-
-def to_krw(px: pd.DataFrame, fx: pd.DataFrame) -> pd.DataFrame:
-    """달러 주가를 원화로 환산. 각 거래일의 원/달러 환율(KRW=X 종가)을 곱한다.
-    그날 환율이 없으면(한국·영국 휴장 등) 직전 환율을 쓴다."""
-    rate = fx["Close"].reindex(px.index.union(fx.index)).sort_index().ffill().reindex(px.index)
-    out = px.copy()
-    for c in ["Open", "High", "Low", "Close"]:
-        out[c] = px[c] * rate
-    return out.dropna(subset=["Open", "Close"])

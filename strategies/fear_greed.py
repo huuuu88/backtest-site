@@ -21,12 +21,8 @@ TAIL_RULES = [
     ("기간", "2020-01-01부터 최신 거래일까지"),
     ("지수", "CNN Fear & Greed (2021-01까지 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data"),
 ]
-CURRENCY = {  # 통화별: 1회 매수 금액, 표기, 환율 규칙
-    "KRW": dict(amount=10_000_000, each="1,000만 원", total="3,000만 원", tag="원화",
-                rules=[("환율", "매수·평가 모두 그날 원/달러 환율(야후 파이낸스 KRW=X 종가)로 환산, 환전 수수료 미반영")]),
-    "USD": dict(amount=10_000, each="$10,000", total="$30,000", tag="달러",
-                rules=[("환율", "달러로 계산, 환율 미반영")]),
-}
+# 2026-11-22 사용자 결정: 모든 계산은 달러로만 한다 (원화·환율 반영 버전은 삭제).
+CURRENCY = {"USD": dict(amount=10_000, each="$10,000", rules=[("통화", "달러로 계산")])}
 
 
 SELL_START, SELL_STEP = 60, 5  # 단계 매도: 60, 65, 70 ... 에 처음 닿을 때마다 한 번씩
@@ -83,7 +79,7 @@ def ath_sells(close: pd.Series, score: pd.Series, ef_dates, start) -> pd.Series:
 
 
 # 제외한 전략 (2026-11-22, 사용자 결정): "Extreme Fear 첫날만 매수" — 매일 매수보다 성과가 좋지 않아 뺐다.
-# (2020~ 원화: TQQQ 연 +21%대·QLD +20%대·SOXL +9%대로 매일 매수보다 낮음)
+# (2020~: TQQQ 연 +21%대·QLD +20%대·SOXL +9%대로 매일 매수보다 낮음)
 
 
 def build(ctx) -> list[Strategy]:
@@ -105,17 +101,16 @@ def build(ctx) -> list[Strategy]:
         ("-ath", "매수 + 신고가 매도", "ath"),
     ]
     for cur, c in CURRENCY.items():
-        sfx = "" if cur == "KRW" else "-usd"
         for vk, short, frac in variants:
-            tab = f"fg-extreme-fear-daily{vk}{sfx}"
+            tab = f"fg-extreme-fear-daily{vk}"
             pct = "" if frac == "ath" else f"{frac * 100:.0f}%"
             if frac == "ath":
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 신고가에서 50% + 탐욕 구간 매일 2% 매도: TQQQ vs QLD vs SOXL ({c['tag']} 기준)"
+                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 신고가에서 50% + 탐욕 구간 매일 2% 매도: TQQQ vs QLD vs SOXL"
                 summary = (f"Extreme Fear인 날마다 {c['each']}씩 사고, 그 뒤 주가가 상장 이후 최고 종가에 다시 닿으면 보유 수량의 50%를 팝니다. "
                            "이어서 공포탐욕지수가 60 이하로 내려갈 때까지 매일 2%씩 팝니다. 판 돈은 다음 매수에 먼저 씁니다.")
                 rules = [buy_cond,
                          ("매수", f"신호마다 해당 종목 {c['each']}. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음"),
-                         ("매도 1", "Extreme Fear 매수 뒤, 종가(달러 주가 기준)가 상장 이후 최고 종가에 다시 닿은 날 보유 수량의 50%"),
+                         ("매도 1", "Extreme Fear 매수 뒤, 종가가 상장 이후 최고 종가에 다시 닿은 날 보유 수량의 50%"),
                          ("매도 2", "그다음 날부터 공포탐욕지수가 60을 넘는 날마다 보유 수량의 2%. 60 이하가 되면 멈춤"),
                          ("반복", "멈춘 뒤 다음 Extreme Fear 매수가 있어야 다시 신고가 50% 매도가 가능"),
                          ("체결", "신호일(장 마감 후 확정) 다음 거래일 시가에 매수·매도"),
@@ -123,7 +118,7 @@ def build(ctx) -> list[Strategy]:
                          ("기타", "소수점 매매 허용, 수수료·세금 미반영"),
                          ("주가", "야후 파이낸스 수정주가 (분할·배당 반영)")]
             elif frac:
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 탐욕 구간에서 {pct}씩 단계 매도: TQQQ vs QLD vs SOXL ({c['tag']} 기준)"
+                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 탐욕 구간에서 {pct}씩 단계 매도: TQQQ vs QLD vs SOXL"
                 summary = (f"Extreme Fear인 날마다 {c['each']}씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 "
                            f"보유 수량의 {pct}씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.")
                 rules = [buy_cond,
@@ -135,12 +130,12 @@ def build(ctx) -> list[Strategy]:
                          ("기타", "소수점 매매 허용, 수수료·세금 미반영"),
                          ("주가", "야후 파이낸스 수정주가 (분할·배당 반영)")]
             else:
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수: TQQQ vs QLD vs SOXL ({c['tag']} 기준)"
+                title = f"Extreme Fear인 날마다 {c['each']}씩 매수: TQQQ vs QLD vs SOXL"
                 summary = f"Extreme Fear인 날마다 한 종목에 {c['each']}씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다."
                 rules = [buy_cond, ("매수", f"신호마다 해당 종목 {c['each']} (TQQQ·QLD·SOXL 각각 별도 계좌로 계산)")] + BASE_RULES
             for t in tickers:  # 종목마다 독립된 계좌: 같은 신호, 같은 금액으로 그 종목만 산다
                 out.append(Strategy(
-                    id=f"{tab}-{t}", tab=tab, group="공포탐욕지수", short=f"{short} ({c['tag']})",
+                    id=f"{tab}-{t}", tab=tab, group="공포탐욕지수", short=short,
                     title=title, summary=summary, rules=rules + c["rules"] + TAIL_RULES,
                     tickers=[t], amount=c["amount"], start=start, signal_dates=every_day, indicator=ind,
                     indicator_key="fear_greed", currency=cur,
