@@ -67,7 +67,7 @@
 <div class="bx" data-read lang="ko">
   <header id="top" class="stack-sm">
     <h1>백테스트 모음</h1>
-    <p class="muted">조건이 맞는 날 사서 끝까지 들고 갔다면 얼마가 됐을지 정리했습니다. 금액은 원화이고 실제 원/달러 환율을 반영했습니다. 수수료·세금·환전 비용은 빼지 않았습니다.</p>
+    <p class="muted">조건이 맞는 날 사서 끝까지 들고 갔다면 얼마가 됐을지 정리했습니다. 원화 탭은 실제 원/달러 환율을 반영했고, 달러 탭은 환율 없이 달러로 계산했습니다. 수수료·세금·환전 비용은 빼지 않았습니다.</p>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="전략 선택">
@@ -78,29 +78,29 @@
   <section id="overview" class="tab" role="tabpanel">
     <div class="stack-sm">
       <h2>전략 한눈에 보기</h2>
-      <p class="lead">모든 전략은 같은 총액을 매월 첫 거래일에 나눠 샀을 때와 비교합니다. 연환산 수익률(XIRR)은 돈을 넣은 시점과 금액까지 반영한 1년 기준 수익률입니다.</p>
+      <p class="lead">각 탭은 같은 신호로 TQQQ, QLD, SOXL을 각각 따로 샀을 때를 나란히 비교합니다. 세 종목을 함께 산 것이 아니라 종목마다 별도 계좌입니다. 연환산 수익률(XIRR)은 돈을 넣은 시점과 금액까지 반영한 1년 기준 수익률입니다.</p>
     </div>
     <section id="ov-xirr" class="stack-md">
-      <h3>연환산 수익률: 신호 매수 vs 매월 나눠 매수</h3>
-      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <h3>연환산 수익률: 종목별 비교</h3>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
       <div class="bars" data-draw="ov-bars" data-source="strategies"></div>
     </section>
     <section id="ov-mdd" class="stack-md">
-      <h3>최대 낙폭(MDD): 신호 매수 vs 매월 나눠 매수</h3>
+      <h3>최대 낙폭(MDD): 종목별 비교</h3>
       <p class="muted">막대가 길수록 고점 대비 더 크게 떨어졌다는 뜻입니다.</p>
-      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
       <div class="bars" data-draw="ov-mdd" data-source="strategies"></div>
     </section>
     <section id="ov-list" class="stack-md">
-      <h3>전략 목록</h3>
-      <p class="muted">전략 이름을 누르면 자세한 결과로 갑니다. 열 이름을 누르면 정렬됩니다.</p>
+      <h3>전체 목록</h3>
+      <p class="muted">전략 이름을 누르면 자세한 결과로 갑니다. 열 이름을 누르면 정렬됩니다. 월 적립은 같은 종목에 같은 총액을 매월 첫 거래일에 나눠 넣은 경우입니다.</p>
       <div class="tablewrap">
         <table data-source="strategies" data-row-key="id" data-sort-table="strategies">
           <thead><tr>
-            <th data-field="short">전략</th><th data-field="start">시작</th><th data-field="n_buys">매수</th>
-            <th data-field="invested">총 투자금</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="tab_short">전략</th><th data-field="ticker">종목</th><th data-field="n_buys">매수</th>
+            <th data-field="invested">투자금</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
             <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
-            <th data-field="mdd_pct">MDD</th><th data-field="dca_mdd_pct">월 적립 MDD</th>
+            <th data-field="mdd_pct">MDD</th><th data-field="worst_pct">최악 평가수익률</th>
           </tr></thead>
           <tbody data-draw="ov-table"></tbody>
         </table>
@@ -116,9 +116,9 @@
       <li>신호는 장 마감 후 확정된 값으로 판단하고, 매수는 다음 거래일 시가에 체결한 것으로 계산했습니다. 신호가 난 날 종가에 사는 것은 불가능하기 때문입니다.</li>
       <li>한 번 산 주식은 팔지 않습니다. 소수점 주식 매수를 허용했고, 수수료·세금·환전 비용은 넣지 않았습니다.</li>
       <li>주가는 야후 파이낸스 수정주가(분할·배당 반영)입니다.</li>
-      <li>금액은 모두 원화입니다. 매수할 때는 체결일의 원/달러 환율(야후 파이낸스 KRW=X 종가)로 천만 원을 달러로 바꿔 샀고, 평가액도 그날 환율로 원화로 환산했습니다. 그래서 수익률에는 환율 변동이 들어 있습니다. 한국 휴장일처럼 그날 환율이 없으면 직전 환율을 썼습니다.</li>
+      <li>원화 탭: 매수할 때는 체결일의 원/달러 환율(야후 파이낸스 KRW=X 종가)로 천만 원을 달러로 바꿔 샀고, 평가액도 그날 환율로 원화로 환산했습니다. 그래서 수익률에는 환율 변동이 들어 있습니다. 한국 휴장일처럼 그날 환율이 없으면 직전 환율을 썼습니다. 달러 탭은 같은 신호로 종목당 $10,000씩 사서 달러로만 계산했습니다. 두 탭의 수익률 차이가 곧 환율 효과입니다.</li>
       <li>분석 기간은 2020-01-01부터 최신 거래일까지입니다. 공포탐욕지수는 2021년 1월까지가 공개 아카이브, 그 뒤는 CNN 공식 값입니다(whit3rabbit/fear-greed-data). 아카이브에는 2020-06-05 ~ 2020-07-09가 비어 있어 그 기간엔 신호가 없습니다.</li>
-      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
+      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. 계좌마다 종목이 하나뿐이라 MDD는 첫 매수 이후 그 종목의 가격 낙폭과 같고, 매수 시점과 상관이 없어 월 적립과도 같습니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
       <li>"매월 나눠 매수"는 전략이 실제로 쓴 총액을 같은 기간의 매월 첫 거래일 시가에 똑같이 나눠 산 경우입니다. 돈이 들어가는 시점이 달라 누적 투자금 곡선은 서로 다릅니다.</li>
       <li>3배 레버리지 ETF는 오래 들고 있으면 기초지수와 크게 다르게 움직입니다. 2020년 이후에는 코로나 폭락(2020), 금리 인상기 하락(2022) 같은 큰 하락장이 들어 있습니다.</li>
     </ul>
@@ -131,15 +131,17 @@ window.BX = (function () {
   const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
   const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmt = {
-    usd: (v) => {  // 원화 금액: 억·만 단위
+    usd: (v, cur) => {  // 금액: 원화는 억·만 단위, 달러는 $와 쉼표
       if (v == null) return '—';
       const a = Math.abs(v), sg = v < 0 ? '-' : '';
+      if (cur === 'USD') return sg + '$' + nf0.format(a);
       if (a >= 1e8) return sg + (a / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '억 원';
       if (a >= 1e4) return sg + Math.round(a / 1e4).toLocaleString('ko-KR') + '만 원';
       return sg + Math.round(a).toLocaleString('ko-KR') + '원';
     },
-    usd2: (v) => v == null ? '—' : Math.round(v).toLocaleString('ko-KR') + '원',
-    axis: (v) => v >= 1e8 ? (+(v / 1e8).toPrecision(3)) + '억' : v >= 1e4 ? (+(v / 1e4).toPrecision(3)) + '만' : String(v),
+    usd2: (v, cur) => v == null ? '—' : cur === 'USD' ? '$' + nf2.format(v) : Math.round(v).toLocaleString('ko-KR') + '원',
+    axis: (cur) => cur === 'USD' ? (v) => d3.format('$~s')(v)
+      : (v) => v >= 1e8 ? (+(v / 1e8).toPrecision(3)) + '억' : v >= 1e4 ? (+(v / 1e4).toPrecision(3)) + '만' : String(v),
     pct: (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%',
     num1: (v) => v == null ? '—' : v.toFixed(1),
     int: (v) => v == null ? '—' : nf0.format(v),
@@ -148,6 +150,7 @@ window.BX = (function () {
   };
   const parse = d3.utcParse('%Y-%m-%d');
   const day = d3.utcFormat('%Y-%m-%d');
+  const curOf = (tab) => { const r = window.dash ? dash.data('strategies') : null; const row = r && r.status === 'ok' ? r.data.find((x) => x.tab === tab) : null; return row ? row.currency : 'KRW'; };
   const sidOf = (el) => { const s = el.closest('[data-sid]'); return s ? s.dataset.sid : null; };
   const color = (i) => (window.dash && dash.colors && dash.colors[i]) || 'currentColor';
 
@@ -294,7 +297,7 @@ window.BX = (function () {
     if (window.dash && dash.setLink) dash.setLink(id);
   }
 
-  return { fmt, parse, day, sidOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
+  return { fmt, parse, day, sidOf, curOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
 })();
 </script>
 
@@ -304,6 +307,7 @@ window.BX = (function () {
   document.querySelectorAll('.bx .tabs button').forEach((b) => b.addEventListener('click', () => BX.openTab(b.dataset.tab)));
   document.querySelectorAll('.bx .sw.s0, .bx .dot.s0').forEach((e) => { e.style.background = BX.color(0); });
   document.querySelectorAll('.bx .sw.s1, .bx .dot.s1').forEach((e) => { e.style.background = BX.color(1); });
+  document.querySelectorAll('.bx .sw.s2, .bx .dot.s2').forEach((e) => { e.style.background = BX.color(2); });
   document.querySelectorAll('.bx table[data-sort-table]').forEach((t) => {
     t.querySelector('thead').addEventListener('click', (ev) => {
       const th = ev.target.closest('th[data-field]'); if (!th) return;
@@ -312,7 +316,7 @@ window.BX = (function () {
       BX.sort[key] = { field: f, dir: cur && cur.field === f && cur.dir === 'desc' ? 'asc' : 'desc' };
       document.querySelectorAll(`.bx table[data-sort-table="${key}"] th`).forEach((h) =>
         h.setAttribute('aria-sort', h.dataset.field === f ? (BX.sort[key].dir === 'asc' ? 'ascending' : 'descending') : 'none'));
-      dash.draw({ strategies: 'ov-table', tickers: 'st-tktable', yearly: 'st-yrtable', trades: 'st-trtable' }[key]);
+      dash.draw({ strategies: 'ov-table', compare: 'st-compare', yearly: 'st-yrtable', trades: 'st-trtable' }[key]);
     });
   });
   document.querySelectorAll('.bx table[data-sort-table="strategies"] tbody').forEach((tb) => tb.addEventListener('click', (ev) => {
@@ -329,112 +333,129 @@ window.BX = (function () {
 /* 그림: 데이터가 정하는 모든 것 */
 (function () {
   const F = BX.fmt;
-  const rowsFor = (id, sid) => { const r = dash.data(id); return { st: r.status, msg: r.message, rows: r.status === 'ok' ? r.data.filter((x) => !sid || x.strategy === sid) : [] }; };
+  const MUTED = 'var(--cds-chart-muted)';
+  // tab 으로 거르기 (strategies·equity·yearly·trades 모두 tab 열이 있음)
+  const rowsFor = (id, tab) => { const r = dash.data(id); return { st: r.status, rows: r.status === 'ok' ? r.data.filter((x) => !tab || x.tab === tab) : [] }; };
   const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+  const tickersOf = (el) => { const s = el.closest('[data-tickers]'); return s ? s.dataset.tickers.split(',') : []; };
+  const tColor = (el, t) => BX.color(Math.max(0, tickersOf(el).indexOf(t)));
+  const encKey = (...a) => a.map((x) => encodeURIComponent(String(x))).join(',');
 
   dash.draw('st-num', (el) => {
-    const r = dash.data('strategies'), sid = BX.sidOf(el);
+    const r = dash.data('strategies');
     if (r.status !== 'ok') { fail(el, r.status); return; }
-    const row = r.data.find((x) => x.id === sid); const v = row ? row[el.dataset.field] : null;
-    el.textContent = (F[el.dataset.fmt] || F.text)(v);
+    const id = (el.dataset.where || '').replace(/^id=/, '');
+    const row = r.data.find((x) => x.id === id); const v = row ? row[el.dataset.field] : null;
+    el.textContent = (F[el.dataset.fmt] || F.text)(v, row ? row.currency : 'KRW');
     if (el.dataset.tone === 'sign') { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); }
   });
 
-  dash.draw('st-cmp', (el) => {
-    const r = dash.data('strategies'), sid = BX.sidOf(el);
-    if (r.status !== 'ok') return;
-    const row = r.data.find((x) => x.id === sid); const up = !row || row.xirr_diff_pp >= 0;
-    el.parentElement.querySelectorAll('[data-cmp]').forEach((s) => { s.hidden = (s.dataset.cmp === 'up') !== up; });
-  });
-
+  // 전체 비교: 탭마다 종목 막대
+  const tabGroups = (rows, field) => {
+    const order = [], by = {};
+    for (const s of rows) { if (!by[s.tab]) { by[s.tab] = []; order.push(s.tab); } by[s.tab].push(s); }
+    const allT = [...new Set(rows.map((s) => s.ticker))];
+    return order.map((tab) => ({ name: by[tab][0].tab_short, bars: by[tab].map((s) => ({
+      label: s.ticker, value: s[field], color: BX.color(allT.indexOf(s.ticker)) })) }));
+  };
   dash.draw('ov-bars', (el) => {
     const r = dash.data('strategies');
     if (r.status !== 'ok') { fail(el, r.status); return; }
-    BX.barGroups(el, r.data.map((s) => ({ name: s.short, bars: [
-      { label: '신호', value: s.xirr_pct, color: BX.color(0) },
-      { label: '월 적립', value: s.dca_xirr_pct, color: BX.color(1) }] })), F.pct);
+    BX.barGroups(el, tabGroups(r.data, 'xirr_pct'), F.pct);
+  });
+  dash.draw('ov-mdd', (el) => {
+    const r = dash.data('strategies');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    BX.barGroups(el, tabGroups(r.data, 'mdd_pct'), F.pct);
   });
 
   dash.draw('ov-table', (tb) => {
     const r = dash.data('strategies');
     if (r.status !== 'ok') { tb.replaceChildren(); return; }
     tb.replaceChildren(...BX.sorted('strategies', r.data, 'xirr_pct', 'desc').map((s) => {
-      const tr = document.createElement('tr'); tr.dataset.key = s.id;
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(s.id);
       const c0 = document.createElement('td'); c0.className = 'wrap';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.dataset.go = s.id; b.textContent = s.short;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.dataset.go = s.tab; b.textContent = s.tab_short;
       c0.appendChild(b);
-      tr.append(c0, BX.td(s.start), BX.td(F.int(s.n_buys)), BX.td(F.usd(s.invested)), BX.td(F.usd(s.value)),
+      tr.append(c0, BX.td(s.ticker), BX.td(F.int(s.n_buys)), BX.td(F.usd(s.invested, s.currency)), BX.td(F.usd(s.value, s.currency)),
         BX.td(F.pct(s.ret_pct), BX.toneCls(s.ret_pct)), BX.td(F.pct(s.xirr_pct), BX.toneCls(s.xirr_pct)),
         BX.td(F.pct(s.dca_xirr_pct), BX.toneCls(s.dca_xirr_pct)),
         BX.td((s.xirr_diff_pp > 0 ? '+' : '') + F.num1(s.xirr_diff_pp), BX.toneCls(s.xirr_diff_pp)),
-        BX.td(F.pct(s.mdd_pct), 'bad'), BX.td(F.pct(s.dca_mdd_pct), 'bad'));
+        BX.td(F.pct(s.mdd_pct), 'bad'), BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)));
       return tr;
     }));
   });
 
-  dash.draw('ov-mdd', (el) => {
-    const r = dash.data('strategies');
-    if (r.status !== 'ok') { fail(el, r.status); return; }
-    BX.barGroups(el, r.data.map((s) => ({ name: s.short, bars: [
-      { label: '신호', value: s.mdd_pct, color: BX.color(0) },
-      { label: '월 적립', value: s.dca_mdd_pct, color: BX.color(1) }] })), F.pct);
+  // 탭 안: 종목별 선
+  const tickerSeries = (el, rows, field) => tickersOf(el).map((t) => ({
+    name: t, color: tColor(el, t),
+    points: rows.filter((d) => d.ticker === t).map((d) => [BX.parse(d.date), d[field]]) }));
+
+  dash.draw('st-mult', (el) => {
+    const { st, rows } = rowsFor('equity', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    BX.lineChart(el, {
+      label: '투자금 대비 평가액 배수, 종목별 비교', log: true, refLine: 1,
+      yFmt: (v) => (+v.toPrecision(2)) + '배',
+      tipFmt: (v) => v.toFixed(2) + '배 (' + F.pct((v - 1) * 100) + ')',
+      series: tickerSeries(el, rows, 'mult'),
+    });
   });
 
   dash.draw('st-dd', (el) => {
     const { st, rows } = rowsFor('equity', BX.sidOf(el));
     if (st !== 'ok') { fail(el, st); return; }
-    const pts = (k) => rows.map((d) => [BX.parse(d.date), d[k]]);
-    const lo = d3.min(rows, (d) => Math.min(d.dd_pct ?? 0, d.dca_dd_pct ?? 0));
+    const lo = d3.min(rows, (d) => d.dd_pct ?? 0);
     BX.lineChart(el, {
-      label: '수익률 지수의 고점 대비 하락폭, 신호 매수와 매월 나눠 매수 비교', refLine: 0,
+      label: '수익률 지수의 고점 대비 하락폭, 종목별 비교', refLine: 0,
       yDomain: [Math.floor(lo / 10) * 10, 0], yFmt: (v) => v + '%', tipFmt: (v) => F.pct(v),
-      series: [{ name: '신호', color: BX.color(0), points: pts('dd_pct') }, { name: '월 적립', color: BX.color(1), points: pts('dca_dd_pct') }],
+      series: tickerSeries(el, rows, 'dd_pct'),
     });
   });
 
-  dash.draw('st-mult', (el) => {
-    const { st, rows } = rowsFor('equity', BX.sidOf(el));
+  const sigVsDca = (el, f, df) => {
+    const { st, rows } = rowsFor('strategies', BX.sidOf(el));
     if (st !== 'ok') { fail(el, st); return; }
-    const pts = (k) => rows.map((d) => [BX.parse(d.date), d[k]]);
-    BX.lineChart(el, {
-      label: '투자금 대비 평가액 배수, 신호 매수와 매월 나눠 매수 비교', log: true, refLine: 1,
-      yFmt: (v) => (+v.toPrecision(2)) + '배',
-      tipFmt: (v) => `${v.toFixed(2)}배 (${F.pct((v - 1) * 100)})`,
-      series: [{ name: '신호', color: BX.color(0), points: pts('mult') }, { name: '월 적립', color: BX.color(1), points: pts('dca_mult') }],
-    });
+    BX.barGroups(el, rows.map((s) => ({ name: s.ticker, bars: [
+      { label: '신호', value: s[f], color: tColor(el, s.ticker) },
+      { label: '월 적립', value: s[df], color: MUTED }] })), F.pct);
+  };
+  dash.draw('st-xbars', (el) => sigVsDca(el, 'xirr_pct', 'dca_xirr_pct'));
+  dash.draw('st-mbars', (el) => {
+    const { st, rows } = rowsFor('strategies', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    BX.barGroups(el, [{ name: '', bars: rows.map((s) => ({ label: s.ticker, value: s.mdd_pct, color: tColor(el, s.ticker) })) }], F.pct);
   });
 
-  dash.draw('st-money', (el) => {
-    const { st, rows } = rowsFor('equity', BX.sidOf(el));
-    if (st !== 'ok') { fail(el, st); return; }
-    const pts = (k) => rows.map((d) => [BX.parse(d.date), d[k]]);
-    BX.lineChart(el, {
-      label: '누적 투자금과 평가액', log: true,
-      yFmt: F.axis, tipFmt: (v) => F.usd(v),
-      series: [{ name: '투자금', color: 'var(--cds-chart-muted)', points: pts('invested'), step: true },
-               { name: '평가액', color: BX.color(0), points: pts('value') }],
-    });
-  });
-
-  dash.draw('st-tkbars', (el) => {
-    const { st, rows } = rowsFor('tickers', BX.sidOf(el));
-    if (st !== 'ok') { fail(el, st); return; }
-    BX.barGroups(el, rows.map((t) => ({ name: t.ticker, bars: [
-      { label: '신호', value: t.xirr_pct, color: BX.color(0) }, { label: '월 적립', value: t.dca_xirr_pct, color: BX.color(1) }] })), F.pct);
+  dash.draw('st-compare', (tb) => {
+    const { st, rows } = rowsFor('strategies', BX.sidOf(tb));
+    if (st !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...BX.sorted('compare', rows, 'xirr_pct', 'desc').map((s) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(s.id);
+      const c = s.currency;
+      tr.append(BX.td(s.ticker), BX.td(F.usd(s.value, c)),
+        BX.td(F.pct(s.ret_pct), BX.toneCls(s.ret_pct)), BX.td(F.pct(s.xirr_pct), BX.toneCls(s.xirr_pct)),
+        BX.td(F.pct(s.dca_xirr_pct), BX.toneCls(s.dca_xirr_pct)),
+        BX.td((s.xirr_diff_pp > 0 ? '+' : '') + F.num1(s.xirr_diff_pp), BX.toneCls(s.xirr_diff_pp)),
+        BX.td(F.pct(s.mdd_pct), 'bad'), BX.td(s.mdd_peak), BX.td(s.mdd_trough), BX.td(s.mdd_recovered),
+        BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)),
+        BX.td(F.usd2(s.avg_cost, c)), BX.td(F.usd2(s.last_price, c)));
+      return tr;
+    }));
   });
 
   dash.draw('st-yrbars', (el) => {
     const { st, rows } = rowsFor('yearly', BX.sidOf(el));
     if (st !== 'ok') { fail(el, st); return; }
-    BX.barGroups(el, [{ name: '', bars: rows.map((y) => ({ label: String(y.year), value: y.n_signals, color: BX.color(0) })) }],
+    BX.barGroups(el, [{ name: '', bars: rows.map((y) => ({ label: String(y.year), value: y.n_signals, color: MUTED })) }],
       (v) => F.int(v) + '일');
   });
 
   dash.draw('st-fg', (el) => {
-    const sid = BX.sidOf(el);
-    const fg = dash.data('fear_greed'), tr = rowsFor('trades', sid), sr = dash.data('strategies');
-    if (fg.status !== 'ok' || tr.st !== 'ok' || sr.status !== 'ok') { fail(el, [fg.status, tr.st].includes('error') ? 'error' : 'loading'); return; }
-    const s = sr.data.find((x) => x.id === sid); const start = s ? s.start : '0000';
+    const tab = BX.sidOf(el);
+    const fg = dash.data('fear_greed'), tr = rowsFor('trades', tab), sr = rowsFor('strategies', tab);
+    if (fg.status !== 'ok' || tr.st !== 'ok' || sr.st !== 'ok') { fail(el, [fg.status, tr.st, sr.st].includes('error') ? 'error' : 'loading'); return; }
+    const start = sr.rows.length ? sr.rows[0].start : '0000';
     const pts = fg.data.filter((d) => d.date >= start).map((d) => [BX.parse(d.date), d.score]);
     BX.lineChart(el, {
       label: '공포탐욕지수와 매수 신호', yDomain: [0, 100], yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
@@ -444,39 +465,28 @@ window.BX = (function () {
     });
   });
 
-  dash.draw('st-tktable', (tb) => {
-    const { st, rows } = rowsFor('tickers', BX.sidOf(tb));
-    if (st !== 'ok') { tb.replaceChildren(); return; }
-    tb.replaceChildren(...BX.sorted('tickers', rows, 'xirr_pct', 'desc').map((t) => {
-      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(t.strategy)},${encodeURIComponent(t.ticker)}`;
-      tr.append(BX.td(t.ticker), BX.td(F.int(t.n_buys)), BX.td(F.usd(t.invested)), BX.td(F.usd(t.value)),
-        BX.td(F.pct(t.ret_pct), BX.toneCls(t.ret_pct)), BX.td(F.pct(t.xirr_pct), BX.toneCls(t.xirr_pct)),
-        BX.td(F.pct(t.dca_xirr_pct), BX.toneCls(t.dca_xirr_pct)), BX.td(F.pct(t.mdd_pct), 'bad'), BX.td(F.pct(t.dca_mdd_pct), 'bad'),
-        BX.td(F.pct(t.worst_pct), BX.toneCls(t.worst_pct)),
-        BX.td(F.usd2(t.avg_cost)), BX.td(F.usd2(t.last_price)));
-      return tr;
-    }));
-  });
-
   dash.draw('st-yrtable', (tb) => {
-    const { st, rows } = rowsFor('yearly', BX.sidOf(tb));
+    const tab = BX.sidOf(tb), cur = BX.curOf(tab);
+    const { st, rows } = rowsFor('yearly', tab);
     if (st !== 'ok') { tb.replaceChildren(); return; }
+    const retCols = [...tb.closest('table').querySelectorAll('th[data-field^="ret_"]')].map((h) => h.dataset.field);
     tb.replaceChildren(...BX.sorted('yearly', rows, 'year', 'asc').map((y) => {
-      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(y.strategy)},${y.year}`;
-      tr.append(BX.td(String(y.year)), BX.td(F.int(y.n_signals)), BX.td(F.usd(y.invested_year)), BX.td(F.usd(y.invested_cum)),
-        BX.td(F.usd(y.value_end)), BX.td(F.pct(y.ret_pct), BX.toneCls(y.ret_pct)), BX.td(F.pct(y.dca_ret_pct), BX.toneCls(y.dca_ret_pct)));
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(y.tab, y.year);
+      tr.append(BX.td(String(y.year)), BX.td(F.int(y.n_signals)), BX.td(F.usd(y.invested_year, cur)), BX.td(F.usd(y.invested_cum, cur)),
+        ...retCols.map((c) => BX.td(F.pct(y[c]), BX.toneCls(y[c]))));
       return tr;
     }));
   });
 
   dash.draw('st-trtable', (tb) => {
-    const { st, rows } = rowsFor('trades', BX.sidOf(tb));
+    const tab = BX.sidOf(tb), cur = BX.curOf(tab);
+    const { st, rows } = rowsFor('trades', tab);
     if (st !== 'ok') { tb.replaceChildren(); return; }
     const pxCols = [...tb.closest('table').querySelectorAll('th[data-field^="px_"]')].map((h) => h.dataset.field);
     tb.replaceChildren(...BX.sorted('trades', rows, 'signal_date', 'desc').map((t) => {
-      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(t.strategy)},${t.signal_date}`;
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(t.tab, t.signal_date);
       tr.append(BX.td(t.signal_date), BX.td(t.exec_date), BX.td(t.indicator == null ? '—' : t.indicator.toFixed(1)),
-        ...pxCols.map((c) => BX.td(F.usd2(t[c]))), BX.td(F.usd(t.total)));
+        ...pxCols.map((c) => BX.td(F.usd2(t[c], cur))), BX.td(F.usd(t.amount, cur)));
       return tr;
     }));
   });

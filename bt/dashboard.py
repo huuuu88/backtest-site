@@ -1,18 +1,21 @@
 """백테스트 결과 → claude.ai 대시보드 파일.
 
+전략 1개 = 종목 1개짜리 독립 계좌. 같은 탭(tab)의 전략들은 같은 신호·같은 금액으로
+종목만 다르게 산 것이라 나란히 비교한다.
+
 데이터 파일 (dashboard/data/*.json, 형식 {rows, meta}):
-  strategies  전략별 요약 1행
-  tickers     전략×종목 요약
-  yearly      전략×연도
-  equity      전략×주(週) 누적 투자금·평가액 (매주 마지막 거래일 + 마지막 날)
-  trades      전략×신호일 매수 내역 (종목별 체결가는 px_<티커> 열)
+  strategies  전략(=탭×종목)별 요약 1행
+  yearly      탭×연도, 종목별 연말 누적 수익률은 ret_<티커> 열
+  equity      전략×주(週) 누적 투자금·평가액·배수·고점 대비 하락폭
+  trades      탭×신호일 매수 내역, 종목별 체결가는 px_<티커> 열
   fear_greed  공포탐욕지수 일별
-퍼센트 값은 % 단위(31.4 = 31.4%), 금액은 strategies.currency 통화(현재 원화).
+퍼센트 값은 % 단위(31.4 = 31.4%), 금액은 strategies.currency 통화.
 """
 from __future__ import annotations
 
 import html
 import json
+from collections import OrderedDict
 from pathlib import Path
 
 import pandas as pd
@@ -34,124 +37,130 @@ def _meta(extra_files: list[str], note: str) -> list[dict]:
     return meta
 
 
-def _weekly_index(dates: list[str]) -> list[int]:
-    s = pd.Series(range(len(dates)), index=pd.to_datetime(dates))
-    idx = s.groupby(s.index.to_period("W-FRI")).last().tolist()
-    if idx[-1] != len(dates) - 1:
-        idx.append(len(dates) - 1)
-    return idx
+def _tabs(strategies, results):
+    """탭 id → [(strategy, result), ...] (등록 순서 유지)."""
+    tabs: OrderedDict[str, list] = OrderedDict()
+    for s, r in zip(strategies, results):
+        tabs.setdefault(r["tab"], []).append((s, r))
+    return tabs
 
 
-def build_rows(results: list[dict], ctx) -> dict[str, list[dict]]:
-    strategies, tickers, yearly, equity, trades = [], [], [], [], []
-    for r in results:
-        k, sid = r["kpi"], r["id"]
-        gap = None if k["xirr"] is None or k["dca_xirr"] is None else (k["xirr"] - k["dca_xirr"]) * 100
-        strategies.append({
-            "id": sid, "title": r["title"], "short": r["short"], "group": r["group"], "currency": r["currency"],
-            "start": r["period"]["start"], "end": r["period"]["end"],
-            "n_signals": k["n_signals"], "n_buys": k["n_buys"],
-            "invested": round(k["invested"]), "value": round(k["value"]), "profit": round(k["profit"]),
-            "ret_pct": _pct(k["ret"]), "mult": round(k["value"] / k["invested"], 2) if k["invested"] else None,
-            "xirr_pct": _pct(k["xirr"]),
-            "dca_value": round(k["dca_value"]) if k["dca_value"] is not None else None,
-            "dca_ret_pct": _pct(k["dca_ret"]), "dca_xirr_pct": _pct(k["dca_xirr"]),
-            "xirr_diff_pp": None if gap is None else round(gap, 2),
-            "xirr_gap_pp": None if gap is None else round(abs(gap), 2),
-            "worst_pct": _pct(k["worst_ret"]), "worst_date": k["worst_date"],
-            "mdd_pct": _pct(k["mdd"]), "mdd_peak": k["mdd_peak"], "mdd_trough": k["mdd_trough"],
-            "mdd_recovered": k["mdd_recovered"] or "아직 회복 못 함",
-            "dca_mdd_pct": _pct(k["dca_mdd"]),
-            "mdd_diff_pp": None if k["mdd"] is None or k["dca_mdd"] is None else round((k["mdd"] - k["dca_mdd"]) * 100, 2),
-            "pending": ", ".join(r["pending"]) if r["pending"] else "없음",
-        })
-        for p in r["per_ticker"]:
-            tickers.append({
-                "strategy": sid, "ticker": p["ticker"], "n_buys": p["n_buys"],
-                "invested": round(p["invested"]), "shares": round(p["shares"], 2),
+def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
+    rows_s, yearly, equity, trades = [], [], [], []
+    for tab, items in _tabs(strategies, results).items():
+        for s, r in items:
+            k, sid, p = r["kpi"], r["id"], r["per_ticker"][0]
+            gap = None if k["xirr"] is None or k["dca_xirr"] is None else (k["xirr"] - k["dca_xirr"]) * 100
+            rows_s.append({
+                "id": sid, "tab": tab, "tab_short": r["short"], "ticker": p["ticker"], "currency": r["currency"],
+                "start": r["period"]["start"], "end": r["period"]["end"],
+                "n_signals": k["n_signals"], "n_buys": k["n_buys"],
+                "invested": round(k["invested"]), "value": round(k["value"]), "profit": round(k["profit"]),
+                "ret_pct": _pct(k["ret"]), "mult": round(k["value"] / k["invested"], 2) if k["invested"] else None,
+                "xirr_pct": _pct(k["xirr"]),
+                "dca_value": round(k["dca_value"]) if k["dca_value"] is not None else None,
+                "dca_ret_pct": _pct(k["dca_ret"]), "dca_xirr_pct": _pct(k["dca_xirr"]),
+                "xirr_diff_pp": None if gap is None else round(gap, 2),
+                "worst_pct": _pct(k["worst_ret"]), "worst_date": k["worst_date"],
+                "mdd_pct": _pct(k["mdd"]), "mdd_peak": k["mdd_peak"], "mdd_trough": k["mdd_trough"],
+                "mdd_recovered": k["mdd_recovered"] or "아직 회복 못 함",
+                "dca_mdd_pct": _pct(k["dca_mdd"]),
+                "shares": round(p["shares"], 4),
                 "avg_cost": None if p["avg_cost"] is None else round(p["avg_cost"], 2),
-                "last_price": round(p["last_price"], 2), "value": round(p["value"]),
-                "ret_pct": _pct(p["ret"]), "xirr_pct": _pct(p["xirr"]),
-                "worst_pct": _pct(p["worst_ret"]), "worst_date": p["worst_date"],
-                "mdd_pct": _pct(p["mdd"]), "dca_mdd_pct": _pct(p["dca_mdd"]),
-                "dca_ret_pct": _pct(p["dca_ret"]), "dca_xirr_pct": _pct(p["dca_xirr"]),
+                "last_price": round(p["last_price"], 2),
+                "pending": ", ".join(r["pending"]) if r["pending"] else "없음",
             })
-        S = r["series"]
-        dates = S["dates"]
-        ye = pd.Series(range(len(dates)), index=pd.to_datetime(dates)).groupby(lambda d: d.year).last()
-        ymap = {y["year"]: y for y in r["yearly"]}
-        for year, i in ye.items():
-            y = ymap[year]
-            di, dv = S["dca_invested"][i], S["dca_value"][i]
-            yearly.append({
-                "strategy": sid, "year": int(year), "n_signals": y["n_signals"],
-                "invested_year": round(y["invested_year"]), "invested_cum": round(y["invested_cum"]),
-                "value_end": round(y["value_end"]), "ret_pct": _pct(y["ret_cum"]),
-                "dca_ret_pct": _pct(dv / di - 1) if di else None,
-            })
-        wk = pd.Series(range(len(dates)), index=pd.to_datetime(dates)).groupby(pd.to_datetime(dates).to_period("W-FRI"))
-        wmin = lambda arr, ii: min((arr[j] for j in ii if arr[j] is not None), default=None)
-        for _, grp in wk:
-            ii = list(grp.values)
-            i = ii[-1]
-            inv, val, di, dv = S["invested"][i], S["value"][i], S["dca_invested"][i], S["dca_value"][i]
-            dd, ddd = wmin(S["dd"], ii), wmin(S["dca_dd"], ii)
-            equity.append({
-                "strategy": sid, "date": dates[i], "invested": round(inv), "value": round(val),
-                "mult": round(val / inv, 4) if inv else None,
-                "dca_invested": round(di), "dca_value": round(dv),
-                "dca_mult": round(dv / di, 4) if di else None,
-                "dd_pct": _pct(dd), "dca_dd_pct": _pct(ddd),
-            })
+            S = r["series"]
+            dates = pd.to_datetime(S["dates"])
+            wk = pd.Series(range(len(dates)), index=dates).groupby(dates.to_period("W-FRI"))
+            wmin = lambda arr, ii: min((arr[j] for j in ii if arr[j] is not None), default=None)
+            for _, grp in wk:
+                ii = list(grp.values)
+                i = ii[-1]
+                inv, val, di, dv = S["invested"][i], S["value"][i], S["dca_invested"][i], S["dca_value"][i]
+                equity.append({
+                    "strategy": sid, "tab": tab, "ticker": p["ticker"], "date": S["dates"][i],
+                    "invested": round(inv), "value": round(val),
+                    "mult": round(val / inv, 4) if inv else None,
+                    "dca_mult": round(dv / di, 4) if di else None,
+                    "dd_pct": _pct(wmin(S["dd"], ii)), "dca_dd_pct": _pct(wmin(S["dca_dd"], ii)),
+                })
+
+        # 연도별 (탭 단위, 종목은 열로)
+        by_year: OrderedDict[int, dict] = OrderedDict()
+        for s, r in items:
+            t = r["per_ticker"][0]["ticker"]
+            for y in r["yearly"]:
+                row = by_year.setdefault(y["year"], {
+                    "tab": tab, "year": y["year"], "n_signals": y["n_signals"],
+                    "invested_year": round(y["invested_year"]), "invested_cum": round(y["invested_cum"])})
+                row[f"ret_{t}"] = _pct(y["ret_cum"])
+                row[f"value_{t}"] = round(y["value_end"])
+        yearly += list(by_year.values())
+
+        # 매수 내역 (탭 단위, 종목별 체결가는 열로)
         by_sig: dict[str, dict] = {}
-        for t in r["trades"]:
-            row = by_sig.setdefault(t["signal_date"], {
-                "strategy": sid, "signal_date": t["signal_date"], "exec_date": t["exec_date"],
-                "indicator": t["indicator"], "total": 0})
-            row[f"px_{t['ticker']}"] = round(t["price"], 2)
-            row["total"] += t["amount"]
+        for s, r in items:
+            for t in r["trades"]:
+                row = by_sig.setdefault(t["signal_date"], {
+                    "tab": tab, "signal_date": t["signal_date"], "exec_date": t["exec_date"],
+                    "indicator": t["indicator"], "amount": t["amount"]})
+                row[f"px_{t['ticker']}"] = round(t["price"], 2)
         trades += sorted(by_sig.values(), key=lambda x: x["signal_date"])
 
     fg = ctx.fear_greed.reset_index()
     fear_greed = [{"date": d.strftime("%Y-%m-%d"), "score": round(float(s), 2), "rating": str(rt)}
                   for d, s, rt in zip(fg["date"], fg["score"], fg["rating"])]
-    return {"strategies": strategies, "tickers": tickers, "yearly": yearly, "equity": equity,
-            "trades": trades, "fear_greed": fear_greed}
+    return {"strategies": rows_s, "yearly": yearly, "equity": equity, "trades": trades, "fear_greed": fear_greed}
 
 
 NOTES = {
-    "strategies": "전략별 요약. 수익률·XIRR 은 % 단위. 비교 기준은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
-    "tickers": "전략·종목별 요약.",
-    "yearly": "전략·연도별 신호 일수, 투자금, 연말 평가액과 누적 수익률.",
-    "equity": "전략별 누적 투자금과 평가액(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(dd_pct, 그 주의 최저값).",
-    "trades": "신호일별 매수 내역. 신호 다음 거래일 시가에 체결. px_<티커> 는 원화로 환산한 체결가.",
+    "strategies": "전략(탭×종목)별 요약. 종목마다 독립 계좌. 수익률·XIRR·MDD 는 % 단위, MDD 는 수익률 지수 기준. "
+                  "비교 기준(dca_)은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
+    "yearly": "탭·연도별 신호 일수, 종목 1개당 투자금, 종목별 연말 누적 수익률(ret_<티커>)과 평가액(value_<티커>).",
+    "equity": "전략별 누적 투자금·평가액·배수(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(그 주의 최저값).",
+    "trades": "탭별 신호일 매수 내역. 신호 다음 거래일 시가에 체결. amount 는 종목 1개당 금액, px_<티커> 는 체결가(전략 통화).",
     "fear_greed": "CNN 공포탐욕지수 일별 값. whit3rabbit/fear-greed-data 의 fear-greed.csv + CNN 최신값 보충.",
 }
+
+TICKER_COLOR = {0: "s0", 1: "s1", 2: "s2"}
 
 
 def render_page(strategies, results) -> str:
     page = (WEB / "dashboard.html").read_text(encoding="utf-8")
     section = (WEB / "dashboard_section.html").read_text(encoding="utf-8")
     fg_block = (WEB / "dashboard_fg.html").read_text(encoding="utf-8")
+    card = (WEB / "dashboard_card.html").read_text(encoding="utf-8")
     e = html.escape
-    tabs, sections = [], []
-    for s, r in zip(strategies, results):
-        tabs.append(f'<button type="button" role="tab" data-tab="{e(s.id)}" aria-selected="false">{e(r["short"])}</button>')
-        rules = "\n".join(f"<li><b>{e(k)}</b> {e(v)}</li>" for k, v in s.rules)
-        th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가(원)</th>' for t in s.tickers)
-        sections.append(section
-                        .replace("{{SID}}", e(s.id)).replace("{{TITLE}}", e(s.title))
-                        .replace("{{SUMMARY}}", e(s.summary)).replace("{{RULES}}", rules)
-                        .replace("{{TH_PX}}", th_px)
-                        .replace("{{FG}}", fg_block if s.indicator_key == "fear_greed" else "")
-                        .replace("{{SID}}", e(s.id)))  # FG 블록 안의 {{SID}} 도 채움
-    return page.replace("{{TABS}}", "\n    ".join(tabs)).replace("{{SECTIONS}}", "\n".join(sections))
+    tabs_html, sections = [], []
+    for tab, items in _tabs(strategies, results).items():
+        s0, r0 = items[0]
+        tickers = [r["per_ticker"][0]["ticker"] for _, r in items]
+        cur = "달러" if s0.currency == "USD" else "원"
+        tabs_html.append(f'<button type="button" role="tab" data-tab="{e(tab)}" aria-selected="false">{e(r0["short"])}</button>')
+        rules = "\n".join(f"<li><b>{e(k)}</b> {e(v)}</li>" for k, v in s0.rules)
+        legend = "".join(f'<li><span class="sw {TICKER_COLOR[i]}"></span>{e(t)}</li>' for i, t in enumerate(tickers))
+        cards = "\n".join(card.replace("{{T}}", e(t)).replace("{{ID}}", e(f"{tab}-{t}")).replace("{{C}}", TICKER_COLOR[i])
+                          for i, t in enumerate(tickers))
+        th_ret = "".join(f'<th data-field="ret_{e(t)}">{e(t)} 누적 수익률</th>' for t in tickers)
+        th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가({cur})</th>' for t in tickers)
+        first_id = e(f"{tab}-{tickers[0]}")
+        sec = (section.replace("{{FG}}", fg_block if s0.indicator_key == "fear_greed" else "")
+               .replace("{{TITLE}}", e(s0.title)).replace("{{SUMMARY}}", e(s0.summary)).replace("{{RULES}}", rules)
+               .replace("{{LEGEND}}", legend).replace("{{CARDS}}", cards).replace("{{TH_RET}}", th_ret)
+               .replace("{{TH_PX}}", th_px).replace("{{CUR}}", cur).replace("{{FIRST_ID}}", first_id)
+               .replace("{{TICKERS}}", e(",".join(tickers))).replace("{{SID}}", e(tab)))
+        sections.append(sec)
+    return page.replace("{{TABS}}", "\n    ".join(tabs_html)).replace("{{SECTIONS}}", "\n".join(sections))
 
 
 def write_dashboard(strategies, results, ctx, built_at: str) -> Path:
-    rows = build_rows(results, ctx)
-    extra =[f"strategies/{p.name}" for p in (ROOT / "strategies").glob("*.py") if p.name != "__init__.py"]
+    rows = build_rows(strategies, results, ctx)
+    extra = [f"strategies/{p.name}" for p in (ROOT / "strategies").glob("*.py") if p.name != "__init__.py"]
     (OUT / "data").mkdir(parents=True, exist_ok=True)
+    for old in (OUT / "data").glob("*.json"):
+        if old.stem not in rows:
+            old.unlink()
     for name, rr in rows.items():
         payload = {"rows": rr, "meta": _meta(extra, NOTES[name]) + [{"label": "생성 시각", "value": built_at}]}
         (OUT / "data" / f"{name}.json").write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False),
