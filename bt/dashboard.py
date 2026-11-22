@@ -111,7 +111,7 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
                 row[f"px_{t['ticker']}"] = round(t["price"], 2)
             for t in r.get("sells", []):
                 row = by_sig.setdefault(t["signal_date"], {
-                    "tab": tab, "signal_date": t["signal_date"], "side": f"매도 {t['times']}회" if t["times"] > 1 else "매도",
+                    "tab": tab, "signal_date": t["signal_date"], "side": f"매도 {t['frac'] * 100:.4g}%",
                     "exec_date": t["exec_date"], "indicator": t["indicator"], "amount": None})
                 row[f"px_{t['ticker']}"] = round(t["price"], 2)
                 row[f"sold_{t['ticker']}"] = round(t["amount"])
@@ -152,7 +152,7 @@ def render_page(strategies, results) -> str:
         legend = "".join(f'<li><span class="sw {TICKER_COLOR[i]}"></span>{e(t)}</li>' for i, t in enumerate(tickers))
         cards = "\n".join(card.replace("{{T}}", e(t)).replace("{{ID}}", e(f"{tab}-{t}")).replace("{{C}}", TICKER_COLOR[i])
                           for i, t in enumerate(tickers))
-        has_sell = s0.sell_counts is not None
+        has_sell = s0.sell_fracs is not None
         th_inv = ("".join(f'<th data-field="inv_{e(t)}">{e(t)} 누적 투자금</th>' for t in tickers) if has_sell
                   else '<th data-field="invested_year">그해 투자금</th><th data-field="invested_cum">누적 투자금</th>')
         th_ret = ("".join(f'<th data-field="yr_{e(t)}">{e(t)} 그해 수익률</th>' for t in tickers)

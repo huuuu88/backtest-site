@@ -38,8 +38,7 @@ class Strategy:
     indicator_key: str | None = None  # 대시보드 지표 데이터 이름 (예: "fear_greed")
     currency: str = "USD"          # "KRW" 면 주가를 그날 원/달러 환율로 환산해 원화로 계산
     tab: str = ""                  # 대시보드 탭 id (같은 탭의 전략들을 나란히 비교)
-    sell_counts: pd.Series | None = None  # 매도 신호일 → 그날 매도 횟수 (None 이면 매도 없음)
-    sell_frac: float = 0.0         # 매도 1회당 그날 보유 수량 대비 매도 비율
+    sell_fracs: pd.Series | None = None   # 매도 신호일 → 그날 보유 수량 대비 매도 비율 (None 이면 매도 없음)
 
 
 # ---------------------------------------------------------------- metrics
@@ -82,9 +81,9 @@ def _daily(px: pd.DataFrame, buys: pd.DataFrame, start, end) -> pd.DataFrame:
                          "cash": 0.0})
 
 
-def _simulate(px: pd.DataFrame, buys: pd.DataFrame, sells: pd.Series, frac: float, start, end):
+def _simulate(px: pd.DataFrame, buys: pd.DataFrame, sells: pd.Series, start, end):
     """매도가 있는 계좌를 하루씩 계산한다.
-    - 매도: 체결일 시가에 그날 보유 수량의 frac 만큼 판다 (k번이면 1-(1-frac)^k). 판 돈은 현금(이자 없음)으로 둔다.
+    - 매도: 체결일 시가에 그날 보유 수량의 sells[체결일] 비율만큼 판다. 판 돈은 현금(이자 없음)으로 둔다.
     - 매수: 체결일 시가에 정해진 금액만큼 사되, 현금이 있으면 먼저 쓰고 모자라는 만큼만 새 돈을 넣는다.
     invested = 밖에서 새로 넣은 돈 누계, value = 주식 평가액 + 현금.
     반환: (일별 표, 새 돈 흐름 표(exec_date, amount), 매도 내역 리스트)"""
@@ -95,12 +94,12 @@ def _simulate(px: pd.DataFrame, buys: pd.DataFrame, sells: pd.Series, frac: floa
     for d in idx:
         o, c = float(px.at[d, "Open"]), float(px.at[d, "Close"])
         open_old = sh * o + cash
-        k = int(sells.get(d, 0))
-        if k and sh > 0:
-            q = sh * (1 - (1 - frac) ** k)
+        f = float(sells.get(d, 0.0))
+        if f > 0 and sh > 0:
+            q = sh * min(f, 1.0)
             sh -= q
             cash += q * o
-            sold.append({"exec_date": d, "price": o, "shares": q, "amount": q * o, "times": k})
+            sold.append({"exec_date": d, "price": o, "shares": q, "amount": q * o, "frac": f})
         new = 0.0
         a = float(buy_amt.get(d, 0.0))
         if a:
@@ -201,14 +200,16 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
             rows.append({"signal_date": sd, "exec_date": px.index[p], "ticker": t,
                          "price": price, "amount": s.amount, "shares": s.amount / price})
         buys = pd.DataFrame(rows, columns=["signal_date", "exec_date", "ticker", "price", "amount", "shares"])
-        if s.sell_counts is not None:
-            sc = s.sell_counts[(s.sell_counts.index >= s.start)]
+        if s.sell_fracs is not None:
+            sc = s.sell_fracs[(s.sell_fracs.index >= s.start)]
             sp = px.index.searchsorted(sc.index, side="right")
             ok = sp < len(px.index)
-            sell_exec = pd.Series(sc.values[ok], index=px.index[sp[ok]]).groupby(level=0).sum()
+            # 같은 체결일로 모이는 매도는 차례로 판 것으로 합친다: 1 - Π(1 - f)
+            keep = pd.Series(1 - sc.values[ok], index=px.index[sp[ok]]).groupby(level=0).prod()
+            sell_exec = 1 - keep
             sell_exec = sell_exec[sell_exec.index <= end]
             sig_of = pd.Series(sc.index[ok], index=px.index[sp[ok]]).groupby(level=0).first()
-            daily, ext, sold = _simulate(px, buys, sell_exec, s.sell_frac, s.start, end)
+            daily, ext, sold = _simulate(px, buys, sell_exec, s.start, end)
             for x in sold:
                 x.update(ticker=t, signal_date=sig_of[x["exec_date"]])
             sells_out += sold
@@ -325,7 +326,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
         "trades": trades_out,
         "sells": [{"signal_date": x["signal_date"].strftime("%Y-%m-%d"), "exec_date": x["exec_date"].strftime("%Y-%m-%d"),
                    "ticker": x["ticker"], "price": round(x["price"], 4), "shares": round(x["shares"], 6),
-                   "amount": round(x["amount"], 2), "times": x["times"],
+                   "amount": round(x["amount"], 2), "frac": round(x["frac"], 6),
                    "indicator": r(s.indicator.series.get(x["signal_date"])) if s.indicator is not None else None}
                   for x in sells_out],
         "pending": pending,
