@@ -1,0 +1,188 @@
+<script>
+/* 그림: 데이터가 정하는 모든 것 */
+(function () {
+  const F = Object.assign({}, BX.fmt, {
+    pv: (v) => v == null ? '—' : (v * 100 < 0.1 ? '0.1% 미만' : (v * 100).toFixed(1) + '%'),
+    pct0: (v) => v == null ? '—' : v.toFixed(0) + '%',
+  });
+  const MUTED = 'var(--cds-chart-muted)';
+  const IDX = ['나스닥 100', 'S&P 500'];
+  const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+  const parseWhere = (w) => (w || '').split('&').filter(Boolean).map((kv) => kv.split('=').map(decodeURIComponent));
+  const match = (row, conds) => conds.every(([k, v]) => String(row[k]) === v);
+  const encKey = (...a) => a.map((x) => encodeURIComponent(String(x))).join(',');
+
+  dash.draw('mk-num', (el) => {
+    const r = dash.data(el.dataset.source);
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const row = r.data.find((x) => match(x, parseWhere(el.dataset.where)));
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = (F[el.dataset.fmt] || F.text)(v);
+    if (el.dataset.tone === 'sign') { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); }
+  });
+
+  /* 세로 막대 (범주 x, 여러 계열). o = {cats:[{key,label}], series:[{name,color,get(cat)->v, colorOf?(cat)}], yFmt, tipFmt} */
+  function colChart(el, o) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), H = el.classList.contains('short') ? 220 : 280;
+    const vals = o.cats.flatMap((c) => o.series.map((s) => s.get(c))).filter((v) => v != null);
+    if (!vals.length) { el.textContent = '—'; return; }
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice();
+    const ticks = y.ticks(5);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', o.label);
+    const probe = svg.append('g').selectAll('text').data(ticks).join('text').text(o.yFmt);
+    const ml = Math.ceil(d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 30) + 10;
+    probe.remove();
+    const m = { l: ml, r: 8, t: 10, b: 24 };
+    y.range([H - m.b, m.t]);
+    const x0 = d3.scaleBand().domain(o.cats.map((c) => c.key)).range([m.l, W - m.r]).paddingInner(o.series.length > 1 ? 0.25 : 0.15);
+    const x1 = d3.scaleBand().domain(o.series.map((s) => s.name)).range([0, x0.bandwidth()]).padding(0.08);
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(ticks).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r)).tickSizeOuter(0))
+      .call((g) => g.select('.domain').remove());
+    const labelEvery = Math.max(1, Math.ceil(o.cats.length / Math.max(1, Math.floor((W - m.l) / 34))));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x0).tickSizeOuter(0).tickFormat((k, i) => i % labelEvery ? '' : (o.cats[i].label)));
+    if (o.ref != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.ref)).attr('y2', y(o.ref))
+      .style('stroke', 'var(--cds-chart-reference)');
+    for (const s of o.series) {
+      svg.append('g').selectAll('rect').data(o.cats.filter((c) => s.get(c) != null)).join('rect')
+        .attr('x', (c) => x0(c.key) + x1(s.name)).attr('width', x1.bandwidth())
+        .attr('y', (c) => y(Math.max(0, s.get(c)))).attr('height', (c) => Math.max(1, Math.abs(y(s.get(c)) - y(0))))
+        .attr('rx', 1.5).style('fill', (c) => s.colorOf ? s.colorOf(c) : s.color)
+        .style('opacity', (c) => s.opacityOf ? s.opacityOf(c) : 1);
+    }
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+    const hl = svg.append('rect').style('fill', 'var(--color-fg)').style('opacity', 0).attr('y', m.t).attr('height', H - m.t - m.b);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove pointerdown', (ev) => {
+        const [mx] = d3.pointer(ev, svg.node());
+        const i = Math.max(0, Math.min(o.cats.length - 1, Math.floor((mx - m.l) / x0.step())));
+        const c = o.cats[i];
+        hl.attr('x', x0(c.key) - x0.step() * x0.paddingInner() / 2).attr('width', x0.step()).style('opacity', 0.05);
+        const head = document.createElement('span'); head.className = 'd'; head.textContent = c.tip || c.label;
+        const rows = o.series.map((s) => {
+          const row = document.createElement('span'); row.className = 'r';
+          const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = s.colorOf ? s.colorOf(c) : s.color;
+          const t = document.createElement('span'); t.textContent = `${s.name} ${(o.tipFmt || o.yFmt)(s.get(c))}`;
+          row.append(sw, t); return row;
+        });
+        tip.replaceChildren(head, ...rows); tip.hidden = false;
+        const tw = tip.offsetWidth, px = x0(c.key) + x0.bandwidth() / 2;
+        tip.style.left = (px + 12 + tw > W ? Math.max(0, px - 12 - tw) : px + 12) + 'px'; tip.style.top = m.t + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; hl.style('opacity', 0); });
+  }
+
+  // 1) 해마다 수익률 (홀수 진하게, 짝수 옅게)
+  dash.draw('yr-cols', (el) => {
+    const r = dash.data('annual');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const rows = r.data.filter((x) => x.index === el.dataset.index);
+    const by = new Map(rows.map((x) => [x.year, x]));
+    const col = BX.color(+el.dataset.c);
+    colChart(el, {
+      label: `${el.dataset.index} 연도별 수익률`, ref: 0, yFmt: (v) => v + '%', tipFmt: (v) => F.pct(v),
+      cats: rows.map((x) => ({ key: x.year, label: String(x.year).slice(2) === '00' || x.year % 10 === 0 ? String(x.year) : "'" + String(x.year).slice(2),
+                               tip: `${x.year}년 · ${x.parity} · ${x.cycle}${x.partial ? ' (진행 중)' : ''}` })),
+      series: [{ name: '연 수익률', color: col, get: (c) => by.get(c.key).ret_pct,
+                 opacityOf: (c) => by.get(c.key).year % 2 ? 1 : 0.38 }],
+    });
+  });
+
+  dash.draw('cycle-bars', (el) => {
+    const r = dash.data('parity');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const cyc = ['대선 다음 해', '중간선거 해', '대선 전 해', '대선 해'];
+    BX.barGroups(el, cyc.map((g) => ({ name: g, bars: IDX.map((ix, i) => {
+      const row = r.data.find((x) => x.kind === '4년 주기' && x.group === g && x.index === ix);
+      return { label: ix === 'S&P 500' ? 'S&P' : '나스닥', value: row ? row.mean_pct : null, color: BX.color(i) };
+    }) })), F.pct);
+  });
+
+  // 2) 월별
+  dash.draw('month-cols', (el) => {
+    const r = dash.data('month_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const f = el.dataset.field;
+    const get = (ix) => (c) => { const row = r.data.find((x) => x.index === ix && +x.month === c.key); return row ? row[f] : null; };
+    const isWin = f === 'win_pct';
+    colChart(el, {
+      label: isWin ? '달마다 오른 비율' : '달마다 평균 수익률', ref: isWin ? 50 : 0,
+      yFmt: (v) => isWin ? v + '%' : (+v.toFixed(1)) + '%', tipFmt: (v) => isWin ? v.toFixed(1) + '%' : F.pct(v),
+      cats: d3.range(1, 13).map((mo) => ({ key: mo, label: mo + '월' })),
+      series: IDX.map((ix, i) => ({ name: ix, color: BX.color(i), get: get(ix) })),
+    });
+  });
+
+  // 홈: 월평균이 가장 높은 달 / 낮은 달
+  dash.draw('home-month', (el) => {
+    const r = dash.data('month_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const rows = r.data.filter((x) => x.index === el.dataset.index && x.mean_pct != null);
+    if (!rows.length) { el.textContent = '—'; return; }
+    const hi = rows.reduce((a, b) => (b.mean_pct > a.mean_pct ? b : a)), lo = rows.reduce((a, b) => (b.mean_pct < a.mean_pct ? b : a));
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = el.dataset.index;
+    const v = document.createElement('span'); v.textContent = `${hi.month}월 ${F.pct(hi.mean_pct)} / ${lo.month}월 ${F.pct(lo.mean_pct)}`;
+    el.replaceChildren(k, v);
+  });
+
+  // 3) 선거
+  const OFF_TICKS = [-63, 0, 63, 126, 189, 252];
+  const offFmt = (v) => v === 0 ? '선거일' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) / 21) + '개월';
+  dash.draw('el-path', (el) => {
+    const r = dash.data('election_path');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const rows = r.data.filter((x) => x.index === el.dataset.index);
+    BX.lineChart(el, {
+      label: `${el.dataset.index} 선거 전후 평균 추이`, xLinear: true, xTicks: OFF_TICKS,
+      xFmt: (v) => Number.isInteger(v) && OFF_TICKS.includes(v) ? offFmt(v) : (v > 0 ? '+' : '') + v + '거래일',
+      refLine: 100, yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
+      series: [['대통령선거', 0], ['중간선거', 1]].map(([t, i]) => ({ name: t, color: BX.color(i),
+        points: rows.filter((x) => x.type === t).map((x) => [x.offset, x.level]) })),
+    });
+  });
+
+  dash.draw('el-bars', (el) => {
+    const r = dash.data('election_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const ix = el.dataset.index;
+    const pick = (t, w) => r.data.find((x) => x.index === ix && x.type === t && x.window === w);
+    BX.barGroups(el, ['pre3m', 'post3m', 'post6m', 'post12m'].map((w) => {
+      const p = pick('대통령선거', w), q = pick('중간선거', w);
+      return { name: p ? p.window_label : w, bars: [
+        { label: '대통령', value: p ? p.mean_pct : null, color: BX.color(0) },
+        { label: '중간', value: q ? q.mean_pct : null, color: BX.color(1) },
+        { label: '평소', value: p ? p.base_mean_pct : null, color: MUTED }] };
+    }), F.pct);
+  });
+
+  // 표: 머리글(th data-field)이 정한 열을 그대로 채운다
+  const DEF = { parity: ['mean_pct', 'desc'], annual: ['year', 'desc'], season: ['mean_pct', 'desc'], month_summary: ['month', 'asc'],
+                election_summary: [null, null], elections: ['date', 'desc'] };
+  const cell = (f, row) => {
+    const v = row[f];
+    if (f === 'p_value') return BX.td(F.pv(v), v != null && v < 0.05 ? 'good' : '');
+    if (/(_pct|_pp)$/.test(f)) return BX.td(/win_pct/.test(f) ? (v == null ? '—' : v.toFixed(1) + '%') : (f === 'std_pct' ? (v == null ? '—' : v.toFixed(2) + '%') : F.pct(v)),
+      /win_pct|std_pct/.test(f) ? '' : BX.toneCls(v));
+    if (f === 'month') return BX.td(v + '월');
+    return BX.td(v == null ? '—' : String(v));
+  };
+  dash.draw('mk-tbl', (tb) => {
+    const t = tb.closest('table'), key = t.dataset.sortTable, src = t.dataset.source;
+    const r = dash.data(src);
+    if (r.status !== 'ok') { tb.replaceChildren(); return; }
+    const fs = [...t.querySelectorAll('th[data-field]')].map((h) => h.dataset.field);
+    const keys = t.dataset.rowKey.split(',');
+    const [df, dd] = DEF[key];
+    const rows = (BX.sort[key] || df) ? BX.sorted(key, r.data, df, dd) : r.data;
+    tb.replaceChildren(...rows.map((row) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(...keys.map((k) => row[k]));
+      tr.append(...fs.map((f) => cell(f, row)));
+      return tr;
+    }));
+  });
+})();
+</script>

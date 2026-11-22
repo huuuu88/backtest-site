@@ -145,12 +145,17 @@ def render_page(strategies, results) -> str:
     fg_block = (WEB / "dashboard_fg.html").read_text(encoding="utf-8")
     card = (WEB / "dashboard_card.html").read_text(encoding="utf-8")
     e = html.escape
-    tabs_html, sections = [], []
+    tabs_html, sections, home = [], [], []
     for tab, items in _tabs(strategies, results).items():
         s0, r0 = items[0]
         tickers = [r["per_ticker"][0]["ticker"] for _, r in items]
         cur = "달러" if s0.currency == "USD" else "원"
         tabs_html.append(f'<button type="button" role="tab" data-tab="{e(tab)}" aria-selected="false">{e(r0["short"])}</button>')
+        home.append(f'        <button type="button" class="card homecard" data-go="{e(tab)}">\n'
+                    f'          <span class="ttl">{e(r0["short"])}</span>\n'
+                    f'          <span class="lab">종목별 연환산 수익률 · MDD</span>\n'
+                    f'          <span class="rows" data-draw="home-st" data-tab="{e(tab)}" data-source="strategies"></span>\n'
+                    f'          <span class="go">눌러서 보기 →</span>\n        </button>')
         rules = "\n".join(f"<li><b>{e(k)}</b> {e(v)}</li>" for k, v in s0.rules)
         legend = "".join(f'<li><span class="sw {TICKER_COLOR[i]}"></span>{e(t)}</li>' for i, t in enumerate(tickers))
         cards = "\n".join(card.replace("{{T}}", e(t)).replace("{{ID}}", e(f"{tab}-{t}")).replace("{{C}}", TICKER_COLOR[i])
@@ -172,18 +177,30 @@ def render_page(strategies, results) -> str:
                .replace("{{TH_PX}}", th_px).replace("{{CUR}}", cur).replace("{{FIRST_ID}}", first_id)
                .replace("{{TICKERS}}", e(",".join(tickers))).replace("{{SID}}", e(tab)))
         sections.append(sec)
-    return page.replace("{{TABS}}", "\n    ".join(tabs_html)).replace("{{SECTIONS}}", "\n".join(sections))
+    return (page.replace("{{TABS}}", "\n    ".join(tabs_html)).replace("{{SECTIONS}}", "\n".join(sections))
+            .replace("{{HOME_CARDS}}", "\n".join(home))
+            .replace("{{STATS_SECTIONS}}", (WEB / "stats_sections.html").read_text(encoding="utf-8").rstrip("\n"))
+            .replace("{{STATS_SCRIPT}}", (WEB / "stats_script.html").read_text(encoding="utf-8").rstrip("\n")))
 
 
-def write_dashboard(strategies, results, ctx, built_at: str) -> Path:
+def _code_meta(files: list[str]) -> list[dict]:
+    return [{"label": f, "value": (ROOT / f).read_text(encoding="utf-8"), "type": "code", "lang": "python"} for f in files]
+
+
+def write_dashboard(strategies, results, ctx, built_at: str, market: dict | None = None) -> Path:
+    """market: 시장 통계 데이터셋 {이름: (rows, 설명)} (stats/market.py, 홀짝 해·월별·선거 탭)."""
     rows = build_rows(strategies, results, ctx)
     extra = [f"strategies/{p.name}" for p in (ROOT / "strategies").glob("*.py") if p.name != "__init__.py"]
+    metas = {name: _meta(extra, NOTES[name]) for name in rows}
+    for name, (rr, note) in (market or {}).items():
+        rows[name] = rr
+        metas[name] = [{"label": "설명", "value": note}] + _code_meta(["stats/market.py", "bt/data.py", "build.py"])
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "data").glob("*.json"):
         if old.stem not in rows:
             old.unlink()
     for name, rr in rows.items():
-        payload = {"rows": rr, "meta": _meta(extra, NOTES[name]) + [{"label": "생성 시각", "value": built_at}]}
+        payload = {"rows": rr, "meta": metas[name] + [{"label": "생성 시각", "value": built_at}]}
         (OUT / "data" / f"{name}.json").write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False),
                                                     encoding="utf-8")
     (OUT / "index.html").write_text(render_page(strategies, results), encoding="utf-8")

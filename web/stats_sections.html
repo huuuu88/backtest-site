@@ -1,0 +1,199 @@
+  <!-- 1. 홀수·짝수 해 -->
+  <section id="parity" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>홀수 해와 짝수 해의 연 수익률</h2>
+      <p class="lead">1986~2025년(홀수 해 20번, 짝수 해 20번) 동안 나스닥 100은 홀수 해 평균 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</b>, 짝수 해 평균 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</b>였습니다.
+        S&amp;P 500은 홀수 해 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</b>, 짝수 해 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</b>입니다.
+        이 차이가 우연히 나올 확률은 나스닥 100 <b class="num" data-draw="mk-num" data-fmt="pv" data-source="parity" data-field="p_value" data-where="index=나스닥 100&amp;group=홀수 해">—</b>, S&amp;P 500 <b class="num" data-draw="mk-num" data-fmt="pv" data-source="parity" data-field="p_value" data-where="index=S%26P 500&amp;group=홀수 해">—</b>로 낮은 편입니다.</p>
+    </div>
+
+    <div class="cards four">
+      <div class="card" id="c-ndx-odd"><span class="tname"><span class="sw s0"></span>나스닥 100 · 홀수 해</span><span class="big num" data-draw="mk-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span> · 중앙값 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span></span></div>
+      <div class="card" id="c-ndx-even"><span class="tname"><span class="sw s0"></span>나스닥 100 · 짝수 해</span><span class="big num" data-draw="mk-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span> · 중앙값 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span></span></div>
+      <div class="card" id="c-spx-odd"><span class="tname"><span class="sw s1"></span>S&amp;P 500 · 홀수 해</span><span class="big num" data-draw="mk-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span> · 중앙값 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span></span></div>
+      <div class="card" id="c-spx-even"><span class="tname"><span class="sw s1"></span>S&amp;P 500 · 짝수 해</span><span class="big num" data-draw="mk-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span> · 중앙값 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span></span></div>
+    </div>
+
+    <section id="parity-years" class="stack-md">
+      <h3>해마다의 수익률</h3>
+      <p class="muted">진한 막대가 홀수 해, 옅은 막대가 짝수 해입니다. 2026년은 지금까지의 값입니다.</p>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="chart short" data-draw="yr-cols" data-index="나스닥 100" data-c="0" data-source="annual"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="chart short" data-draw="yr-cols" data-index="S&amp;P 500" data-c="1" data-source="annual"></div></div>
+      </div>
+    </section>
+
+    <section id="parity-cycle" class="stack-md">
+      <h3>대통령 임기 4년 주기로 나눠 보면</h3>
+      <p class="muted">홀수 해는 대선 다음 해와 대선 전 해, 짝수 해는 중간선거 해와 대선 해입니다. 막대는 평균 연 수익률입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="bars" data-draw="cycle-bars" data-source="parity"></div>
+    </section>
+
+    <section id="parity-table" class="stack-md">
+      <h3>묶음별 요약</h3>
+      <p class="muted">우연일 확률은 해를 무작위로 섞어 2만 번 다시 나눴을 때 이만한 차이가 나온 비율입니다(4년 주기는 그 해와 나머지 해를 비교). 5% 아래면 우연으로 보기 어렵다고 흔히 봅니다.</p>
+      <div class="tablewrap">
+        <table data-source="parity" data-row-key="index,kind,group" data-sort-table="parity">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="group">묶음</th><th data-field="n">해 수</th><th data-field="mean_pct">평균</th>
+            <th data-field="median_pct">중앙값</th><th data-field="cagr_pct">연복리</th><th data-field="win_pct">상승한 해</th>
+            <th data-field="best_pct">최고</th><th data-field="worst_pct">최저</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details id="parity-all">
+      <summary>연도별 수익률 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="annual" data-row-key="index,year" data-sort-table="annual">
+          <thead><tr><th data-field="year">연도</th><th data-field="index">지수</th><th data-field="ret_pct">연 수익률</th><th data-field="parity">홀짝</th><th data-field="cycle">4년 주기</th></tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </details>
+    <details id="mk-notes-parity">
+      <summary>지수 통계 계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>지수: 나스닥 100(^NDX), S&amp;P 500(^GSPC)의 종가. 배당은 들어 있지 않아 실제 투자 수익률보다 1~2%p 낮습니다.</li>
+        <li>기간: 두 지수 공통 기간인 1985-10-01부터. 연 수익률은 1986~2025년, 월 수익률은 1985년 11월~2026년 10월입니다. 수익률은 전년(전월) 마지막 종가 대비 그해(그달) 마지막 종가입니다.</li>
+        <li>선거일은 11월 첫 월요일 다음 화요일입니다. 선거일 종가를 기준으로, N개월 전·후의 같은 날짜(휴장이면 그 전 거래일) 종가와 비교했습니다.</li>
+        <li>"우연일 확률"(순열검정)은 해나 달의 묶음을 무작위로 바꿔 2만 번 계산했을 때 실제만큼 큰 차이가 나온 비율입니다. 낮을수록 우연으로 보기 어렵지만, 여러 묶음을 동시에 비교하면 그중 하나쯤은 우연히 낮게 나올 수 있습니다.</li>
+        <li>홀수·짝수 해와 선거는 서로 겹칩니다. 중간선거 뒤 1년이 대부분 홀수 해(대선 전 해)여서 같은 현상을 다른 각도에서 본 것입니다.</li>
+        <li>표본이 작습니다(홀짝 각 20년, 선거 종류별 10번). 2000년 닷컴 붕괴, 2008년 금융위기 같은 한두 해가 평균을 크게 움직입니다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 2. 월별 -->
+  <section id="months" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>월별 평균 수익률</h2>
+      <p class="lead">1985년 11월~2026년 10월(달마다 41번) 기준입니다. 여름(6~8월) 월평균은 나스닥 100 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=나스닥 100&amp;group=여름 (6~8월)">—</b>, S&amp;P 500 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=S%26P 500&amp;group=여름 (6~8월)">—</b>이고,
+        겨울(12~2월)은 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=나스닥 100&amp;group=겨울 (12~2월)">—</b>, <b class="num" data-draw="mk-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=S%26P 500&amp;group=겨울 (12~2월)">—</b>입니다.
+        가장 약한 달은 두 지수 모두 9월(<b class="num" data-draw="mk-num" data-fmt="pct" data-source="month_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;month=9">—</b>, <b class="num" data-draw="mk-num" data-fmt="pct" data-source="month_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;month=9">—</b>)입니다.</p>
+    </div>
+
+    <section id="months-chart" class="stack-md">
+      <h3>달마다 평균 수익률</h3>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="chart short" data-draw="month-cols" data-field="mean_pct" data-source="month_summary"></div>
+    </section>
+
+    <section id="months-win" class="stack-md">
+      <h3>달마다 오른 비율</h3>
+      <p class="muted">41번 중 그달에 지수가 오른 비율입니다. 50%가 반반입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="chart short" data-draw="month-cols" data-field="win_pct" data-source="month_summary"></div>
+    </section>
+
+    <section id="months-season" class="stack-md">
+      <h3>계절과 반년으로 묶으면</h3>
+      <p class="muted">계절은 그 석 달의 월평균이고, 반년은 해마다 5~10월과 11~4월 여섯 달을 이어 계산한 수익률입니다. 우연일 확률은 여름 대 겨울, 5~10월 대 11~4월을 비교한 값입니다.</p>
+      <div class="tablewrap">
+        <table data-source="season" data-row-key="index,group" data-sort-table="season">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="group">묶음</th><th data-field="n">표본 수</th><th data-field="mean_pct">평균</th>
+            <th data-field="median_pct">중앙값</th><th data-field="win_pct">오른 비율</th><th data-field="worst_pct">최저</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="months-table" class="stack-md">
+      <h3>달마다 자세히</h3>
+      <p class="muted">평균 대비는 모든 달 평균과의 차이(%p)입니다. 우연일 확률은 그달과 나머지 달을 비교한 값입니다.</p>
+      <div class="tablewrap">
+        <table data-source="month_summary" data-row-key="index,month" data-sort-table="month_summary">
+          <thead><tr>
+            <th data-field="month">월</th><th data-field="index">지수</th><th data-field="mean_pct">평균</th><th data-field="median_pct">중앙값</th>
+            <th data-field="win_pct">오른 비율</th><th data-field="std_pct">표준편차</th><th data-field="best_pct">최고</th><th data-field="worst_pct">최저</th>
+            <th data-field="diff_pp">평균 대비(%p)</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+    <details id="mk-notes-months">
+      <summary>지수 통계 계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>지수: 나스닥 100(^NDX), S&amp;P 500(^GSPC)의 종가. 배당은 들어 있지 않아 실제 투자 수익률보다 1~2%p 낮습니다.</li>
+        <li>기간: 두 지수 공통 기간인 1985-10-01부터. 연 수익률은 1986~2025년, 월 수익률은 1985년 11월~2026년 10월입니다. 수익률은 전년(전월) 마지막 종가 대비 그해(그달) 마지막 종가입니다.</li>
+        <li>선거일은 11월 첫 월요일 다음 화요일입니다. 선거일 종가를 기준으로, N개월 전·후의 같은 날짜(휴장이면 그 전 거래일) 종가와 비교했습니다.</li>
+        <li>"우연일 확률"(순열검정)은 해나 달의 묶음을 무작위로 바꿔 2만 번 계산했을 때 실제만큼 큰 차이가 나온 비율입니다. 낮을수록 우연으로 보기 어렵지만, 여러 묶음을 동시에 비교하면 그중 하나쯤은 우연히 낮게 나올 수 있습니다.</li>
+        <li>홀수·짝수 해와 선거는 서로 겹칩니다. 중간선거 뒤 1년이 대부분 홀수 해(대선 전 해)여서 같은 현상을 다른 각도에서 본 것입니다.</li>
+        <li>표본이 작습니다(홀짝 각 20년, 선거 종류별 10번). 2000년 닷컴 붕괴, 2008년 금융위기 같은 한두 해가 평균을 크게 움직입니다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 3. 선거 -->
+  <section id="elections" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>선거 전후 주가</h2>
+      <p class="lead">1986~2024년 선거 20번(대통령선거 10번, 중간선거 10번) 기준으로, 선거 후 1년 수익률 평균은 나스닥 100 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=전체 선거&amp;window=post12m">—</b>, S&amp;P 500 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=전체 선거&amp;window=post12m">—</b>입니다.
+        아무 날이나 기준으로 잡은 1년 평균(<b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="base_mean_pct" data-where="index=나스닥 100&amp;type=전체 선거&amp;window=post12m">—</b>, <b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="base_mean_pct" data-where="index=S%26P 500&amp;type=전체 선거&amp;window=post12m">—</b>)보다 높고, 특히 중간선거 뒤 1년은 두 지수 모두 10번 중 10번 올랐고, 평균은 나스닥 100 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=중간선거&amp;window=post12m">—</b>, S&amp;P 500 <b class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=중간선거&amp;window=post12m">—</b>입니다.</p>
+    </div>
+
+    <section id="elections-path" class="stack-md">
+      <h3>선거일을 100으로 놓은 평균 추이</h3>
+      <p class="muted">선거 석 달 전부터 1년 뒤까지, 선거일 종가를 100으로 놓고 같은 종류의 선거를 평균했습니다. 가로축은 선거일 기준 거래일 수입니다(약 21일 = 1개월). 1년 뒤까지 데이터가 있는 선거만 넣었습니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>대통령선거</li><li><span class="sw s1"></span>중간선거</li></ul>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="chart short" data-draw="el-path" data-index="나스닥 100" data-source="election_path"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="chart short" data-draw="el-path" data-index="S&amp;P 500" data-source="election_path"></div></div>
+      </div>
+    </section>
+
+    <section id="elections-bars" class="stack-md">
+      <h3>기간별 평균 수익률: 선거 vs 평소</h3>
+      <p class="muted">"선거 전 3개월"은 석 달 전부터 선거일까지, 나머지는 선거일부터 그 기간 뒤까지의 수익률입니다. 평소는 아무 주나 기준으로 잡은 같은 길이의 평균입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>대통령선거</li><li><span class="sw s1"></span>중간선거</li><li><span class="sw muted"></span>평소</li></ul>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="bars" data-draw="el-bars" data-index="나스닥 100" data-source="election_summary"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="bars" data-draw="el-bars" data-index="S&amp;P 500" data-source="election_summary"></div></div>
+      </div>
+    </section>
+
+    <section id="elections-summary" class="stack-md">
+      <h3>요약</h3>
+      <div class="tablewrap">
+        <table data-source="election_summary" data-row-key="index,type,window" data-sort-table="election_summary">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="type">선거</th><th data-field="window_label">기간</th><th data-field="n">횟수</th>
+            <th data-field="mean_pct">평균</th><th data-field="median_pct">중앙값</th><th data-field="win_pct">오른 비율</th>
+            <th data-field="worst_pct">최저</th><th data-field="base_mean_pct">평소 평균</th><th data-field="base_win_pct">평소 오른 비율</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="elections-list" class="stack-md">
+      <h3>선거마다</h3>
+      <p class="muted">2026년 중간선거(11월 3일)는 아직 선거 후 기간이 지나지 않아 비어 있습니다.</p>
+      <div class="tablewrap">
+        <table data-source="elections" data-row-key="index,year" data-sort-table="elections">
+          <thead><tr>
+            <th data-field="date">선거일</th><th data-field="type">선거</th><th data-field="index">지수</th>
+            <th data-field="pre3m_pct">선거 전 3개월</th><th data-field="post3m_pct">후 3개월</th><th data-field="post6m_pct">후 6개월</th><th data-field="post12m_pct">후 1년</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+    <details id="mk-notes-elections">
+      <summary>지수 통계 계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>지수: 나스닥 100(^NDX), S&amp;P 500(^GSPC)의 종가. 배당은 들어 있지 않아 실제 투자 수익률보다 1~2%p 낮습니다.</li>
+        <li>기간: 두 지수 공통 기간인 1985-10-01부터. 연 수익률은 1986~2025년, 월 수익률은 1985년 11월~2026년 10월입니다. 수익률은 전년(전월) 마지막 종가 대비 그해(그달) 마지막 종가입니다.</li>
+        <li>선거일은 11월 첫 월요일 다음 화요일입니다. 선거일 종가를 기준으로, N개월 전·후의 같은 날짜(휴장이면 그 전 거래일) 종가와 비교했습니다.</li>
+        <li>"우연일 확률"(순열검정)은 해나 달의 묶음을 무작위로 바꿔 2만 번 계산했을 때 실제만큼 큰 차이가 나온 비율입니다. 낮을수록 우연으로 보기 어렵지만, 여러 묶음을 동시에 비교하면 그중 하나쯤은 우연히 낮게 나올 수 있습니다.</li>
+        <li>홀수·짝수 해와 선거는 서로 겹칩니다. 중간선거 뒤 1년이 대부분 홀수 해(대선 전 해)여서 같은 현상을 다른 각도에서 본 것입니다.</li>
+        <li>표본이 작습니다(홀짝 각 20년, 선거 종류별 10번). 2000년 닷컴 붕괴, 2008년 금융위기 같은 한두 해가 평균을 크게 움직입니다.</li>
+      </ul>
+    </details>
+  </section>
