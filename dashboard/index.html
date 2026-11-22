@@ -1,0 +1,661 @@
+<meta name="dash-one-writer">
+<style>
+.bx { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.bx h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.bx h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.bx h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.bx p { margin: 0; line-height: 1.6; max-width: 72ch; }
+.bx .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.bx .lead { font-size: var(--cds-font-size-body); }
+.bx .num { font-variant-numeric: tabular-nums; }
+.bx .stack-sm { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.bx .stack-md { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.bx .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.bx .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.bx .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.7rem; line-height: 1.15; overflow-wrap: anywhere; }
+.bx .card .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bx .good { color: var(--color-ok); }
+.bx .bad { color: var(--color-bad); }
+.bx .chart { position: relative; min-height: 280px; width: 100%; }
+.bx .chart.short { min-height: 220px; }
+.bx .chart svg { display: block; overflow: visible; }
+.bx .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.bx .chart .tick line { stroke: var(--cds-chart-grid); }
+.bx .chart .domain { stroke: var(--cds-chart-axis); }
+.bx .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); list-style: none; margin: 0; padding: 0; }
+.bx .legend li { display: flex; align-items: center; gap: 6px; }
+.bx .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.bx .sw.muted { background: var(--cds-chart-muted); }
+.bx .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bx .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
+.bx .tip .d { color: var(--cds-text-secondary); }
+.bx .tip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bx .bars { display: flex; flex-direction: column; gap: 6px; }
+.bx .barrow { display: grid; grid-template-columns: minmax(48px, 72px) 1fr 64px; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); }
+.bx .barrow .track { height: 12px; background: var(--color-panel); border-radius: 3px; position: relative; overflow: hidden; }
+.bx .barrow .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.bx .barrow .v { text-align: right; font-variant-numeric: tabular-nums; }
+.bx .bargroup { display: flex; flex-direction: column; gap: 3px; padding-bottom: 6px; }
+.bx .bargroup .name { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.bx .tablewrap { overflow: auto; max-height: 460px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.bx table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.bx th, .bx td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+.bx th { position: sticky; top: 0; background: var(--color-bg); font-weight: var(--cds-font-weight-medium); cursor: pointer; user-select: none; }
+.bx th[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.8em; }
+.bx th[aria-sort="descending"]::after { content: " ▼"; font-size: 0.8em; }
+.bx th:first-child, .bx td:first-child { text-align: left; }
+.bx td.wrap { white-space: normal; min-width: 180px; text-align: left; }
+.bx .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-xl); }
+.bx .row2 > * { min-width: 0; }
+.bx details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-md); }
+.bx summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.bx ul.caveats { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; line-height: 1.6; max-width: 75ch; }
+.bx .tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); overflow-x: auto; }
+.bx .tabs button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--color-fg-muted); cursor: pointer; white-space: nowrap; }
+.bx .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.bx .tabs button:focus-visible, .bx .linkbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.bx section.tab { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.bx section.tab[hidden] { display: none; }
+.bx .linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; white-space: normal; }
+.bx .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; }
+.bx .pill.ok { color: var(--color-ok); border-color: var(--color-ok); }
+.bx .pill.no { color: var(--color-bad); border-color: var(--color-bad); }
+@media print { .bx section.tab[hidden] { display: flex !important; } .bx .tabs { display: none; } .bx section.tab { break-before: page; } .bx .tablewrap { max-height: none; } }
+</style>
+
+<div class="bx" data-read lang="ko">
+  <header id="top" class="stack-sm">
+    <h1>백테스트 모음</h1>
+    <p class="muted">조건이 맞는 날 사서 끝까지 들고 갔다면 얼마가 됐을지 정리했습니다. 수수료와 세금은 빼지 않았습니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="전략 선택">
+    <button type="button" role="tab" data-tab="overview" aria-selected="true">전체 비교</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily" aria-selected="false">Extreme Fear 매일 매수</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-entry" aria-selected="false">Extreme Fear 첫날만 매수</button>
+  </nav>
+
+  <section id="overview" class="tab" role="tabpanel">
+    <div class="stack-sm">
+      <h2>전략 한눈에 보기</h2>
+      <p class="lead">모든 전략은 같은 총액을 매월 첫 거래일에 나눠 샀을 때와 비교합니다. 연환산 수익률(XIRR)은 돈을 넣은 시점과 금액까지 반영한 1년 기준 수익률입니다.</p>
+    </div>
+    <section id="ov-xirr" class="stack-md">
+      <h3>연환산 수익률: 신호 매수 vs 매월 나눠 매수</h3>
+      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <div class="bars" data-draw="ov-bars" data-source="strategies"></div>
+    </section>
+    <section id="ov-list" class="stack-md">
+      <h3>전략 목록</h3>
+      <p class="muted">전략 이름을 누르면 자세한 결과로 갑니다. 열 이름을 누르면 정렬됩니다.</p>
+      <div class="tablewrap">
+        <table data-source="strategies" data-row-key="id" data-sort-table="strategies">
+          <thead><tr>
+            <th data-field="short">전략</th><th data-field="start">시작</th><th data-field="n_buys">매수</th>
+            <th data-field="invested">총 투자금</th><th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th>
+            <th data-field="xirr_pct">연환산</th><th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="xirr_diff_pp">차이(%p)</th>
+            <th data-field="worst_pct">최악 평가수익률</th>
+          </tr></thead>
+          <tbody data-draw="ov-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <section id="fg-extreme-fear-daily" class="tab" role="tabpanel" data-sid="fg-extreme-fear-daily" hidden>
+    <div class="stack-sm">
+      <h2>Extreme Fear인 날마다 TQQQ·QLD·SOXL 각 $10,000 매수</h2>
+      <p class="muted">공포탐욕지수 등급이 Extreme Fear인 모든 거래일에 세 종목을 각각 1만 달러씩 사서 보유</p>
+      <p class="lead">총 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily">—</b>를 넣어 지금 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily">—</b>가 됐습니다.
+        연환산 수익률은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily">—</b>로,
+        같은 돈을 매월 나눠 샀을 때(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily">—</b>)보다
+        <b class="num" data-draw="st-num" data-fmt="num1" data-source="strategies" data-field="xirr_gap_pp" data-where="id=fg-extreme-fear-daily">—</b>%p
+        <span data-cmp="up">높습니다.</span><span data-cmp="down" hidden>낮습니다.</span><span data-draw="st-cmp"></span></p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><span class="lab">총 투자금</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-daily">—</span><span class="lab">매수 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-daily">—</span>건 · 신호 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_signals" data-where="id=fg-extreme-fear-daily">—</span>일</span></div>
+      <div class="card"><span class="lab">현재 평가액</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-daily">—</span><span class="lab">투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-daily">—</span>배</span></div>
+      <div class="card"><span class="lab">연환산 수익률 (XIRR)</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-daily">—</span><span class="lab">월 적립은 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-daily">—</span></span></div>
+      <div class="card"><span class="lab">가장 나빴던 순간</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="worst_pct" data-where="id=fg-extreme-fear-daily">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="worst_date" data-where="id=fg-extreme-fear-daily">—</span> 평가 수익률</span></div>
+    </div>
+
+    <section id="fg-extreme-fear-daily-mult" class="stack-md">
+      <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
+      <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다. 주황 선은 같은 총액을 매월 첫 거래일에 나눠 산 경우입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-money" class="stack-md">
+      <h3>넣은 돈과 평가액 (로그 눈금)</h3>
+      <ul class="legend"><li><span class="sw muted"></span>누적 투자금</li><li><span class="sw s0"></span>평가액</li></ul>
+      <div class="chart short" data-draw="st-money" data-source="equity"></div>
+    </section>
+
+    <div class="row2">
+      <section id="fg-extreme-fear-daily-tk" class="stack-md">
+        <h3>종목별 연환산 수익률</h3>
+        <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+        <div class="bars" data-draw="st-tkbars" data-source="tickers"></div>
+      </section>
+      <section id="fg-extreme-fear-daily-yr" class="stack-md">
+        <h3>연도별 매수한 날 수</h3>
+        <p class="muted">신호가 몰린 해에 돈이 많이 들어갔습니다.</p>
+        <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
+      </section>
+    </div>
+    <section id="fg-extreme-fear-daily-fg" class="stack-md">
+      <h3>공포탐욕지수와 매수한 날</h3>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
+      <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-tickers" class="stack-md">
+      <h3>종목별 성과</h3>
+      <div class="tablewrap">
+        <table data-source="tickers" data-row-key="strategy,ticker" data-sort-table="tickers">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="n_buys">매수</th><th data-field="invested">투자금</th>
+            <th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th><th data-field="xirr_pct">연환산</th>
+            <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="worst_pct">최악 평가수익률</th>
+            <th data-field="avg_cost">평균 단가</th><th data-field="last_price">현재가</th>
+          </tr></thead>
+          <tbody data-draw="st-tktable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-years" class="stack-md">
+      <h3>연도별 성과</h3>
+      <p class="muted">연말 누적 수익률은 그해 말까지 넣은 돈 전체 대비 평가 수익률입니다.</p>
+      <div class="tablewrap">
+        <table data-source="yearly" data-row-key="strategy,year" data-sort-table="yearly">
+          <thead><tr>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
+            <th data-field="invested_cum">누적 투자금</th><th data-field="value_end">연말 평가액</th>
+            <th data-field="ret_pct">연말 누적 수익률</th><th data-field="dca_ret_pct">월 적립 누적 수익률</th>
+          </tr></thead>
+          <tbody data-draw="st-yrtable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-daily-rules" class="stack-md">
+      <h3>매수 조건</h3>
+      <ul class="caveats">
+<li><b>조건</b> CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날</li>
+<li><b>매수</b> TQQQ, QLD, SOXL 각 $10,000 (신호 1회당 총 $30,000)</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수</li>
+<li><b>보유</b> 매도 없이 끝까지 보유, 소수점 매수 허용, 수수료·세금 미반영</li>
+<li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
+<li><b>지수</b> CNN Fear &amp; Greed (2011~2021-01 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
+      </ul>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-daily">—</span></p>
+    </section>
+
+    <details id="fg-extreme-fear-daily-trades">
+      <summary>매수 내역 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="trades" data-row-key="strategy,signal_date" data-sort-table="trades">
+          <thead><tr>
+            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="px_TQQQ">TQQQ 체결가</th><th data-field="px_QLD">QLD 체결가</th><th data-field="px_SOXL">SOXL 체결가</th><th data-field="total">투자금</th>
+          </tr></thead>
+          <tbody data-draw="st-trtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="fg-extreme-fear-entry" class="tab" role="tabpanel" data-sid="fg-extreme-fear-entry" hidden>
+    <div class="stack-sm">
+      <h2>Extreme Fear 진입일에만 TQQQ·QLD·SOXL 각 $10,000 매수</h2>
+      <p class="muted">공포탐욕지수가 Extreme Fear로 새로 들어선 첫날에만 세 종목을 각각 1만 달러씩 사서 보유</p>
+      <p class="lead">총 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-entry">—</b>를 넣어 지금 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry">—</b>가 됐습니다.
+        연환산 수익률은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry">—</b>로,
+        같은 돈을 매월 나눠 샀을 때(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry">—</b>)보다
+        <b class="num" data-draw="st-num" data-fmt="num1" data-source="strategies" data-field="xirr_gap_pp" data-where="id=fg-extreme-fear-entry">—</b>%p
+        <span data-cmp="up">높습니다.</span><span data-cmp="down" hidden>낮습니다.</span><span data-draw="st-cmp"></span></p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><span class="lab">총 투자금</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id=fg-extreme-fear-entry">—</span><span class="lab">매수 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id=fg-extreme-fear-entry">—</span>건 · 신호 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_signals" data-where="id=fg-extreme-fear-entry">—</span>일</span></div>
+      <div class="card"><span class="lab">현재 평가액</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id=fg-extreme-fear-entry">—</span><span class="lab">투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id=fg-extreme-fear-entry">—</span>배</span></div>
+      <div class="card"><span class="lab">연환산 수익률 (XIRR)</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id=fg-extreme-fear-entry">—</span><span class="lab">월 적립은 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id=fg-extreme-fear-entry">—</span></span></div>
+      <div class="card"><span class="lab">가장 나빴던 순간</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="worst_pct" data-where="id=fg-extreme-fear-entry">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="worst_date" data-where="id=fg-extreme-fear-entry">—</span> 평가 수익률</span></div>
+    </div>
+
+    <section id="fg-extreme-fear-entry-mult" class="stack-md">
+      <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
+      <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다. 주황 선은 같은 총액을 매월 첫 거래일에 나눠 산 경우입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="fg-extreme-fear-entry-money" class="stack-md">
+      <h3>넣은 돈과 평가액 (로그 눈금)</h3>
+      <ul class="legend"><li><span class="sw muted"></span>누적 투자금</li><li><span class="sw s0"></span>평가액</li></ul>
+      <div class="chart short" data-draw="st-money" data-source="equity"></div>
+    </section>
+
+    <div class="row2">
+      <section id="fg-extreme-fear-entry-tk" class="stack-md">
+        <h3>종목별 연환산 수익률</h3>
+        <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+        <div class="bars" data-draw="st-tkbars" data-source="tickers"></div>
+      </section>
+      <section id="fg-extreme-fear-entry-yr" class="stack-md">
+        <h3>연도별 매수한 날 수</h3>
+        <p class="muted">신호가 몰린 해에 돈이 많이 들어갔습니다.</p>
+        <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
+      </section>
+    </div>
+    <section id="fg-extreme-fear-entry-fg" class="stack-md">
+      <h3>공포탐욕지수와 매수한 날</h3>
+      <p class="muted">빨간 띠가 Extreme Fear 구간(25 미만)입니다. 점이 매수 신호가 난 날이고, 체결은 다음 거래일 시가입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>공포탐욕지수</li><li><span class="dot s1"></span>매수 신호</li></ul>
+      <div class="chart" data-draw="st-fg" data-source="fear_greed trades"></div>
+    </section>
+
+    <section id="fg-extreme-fear-entry-tickers" class="stack-md">
+      <h3>종목별 성과</h3>
+      <div class="tablewrap">
+        <table data-source="tickers" data-row-key="strategy,ticker" data-sort-table="tickers">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="n_buys">매수</th><th data-field="invested">투자금</th>
+            <th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th><th data-field="xirr_pct">연환산</th>
+            <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="worst_pct">최악 평가수익률</th>
+            <th data-field="avg_cost">평균 단가</th><th data-field="last_price">현재가</th>
+          </tr></thead>
+          <tbody data-draw="st-tktable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-entry-years" class="stack-md">
+      <h3>연도별 성과</h3>
+      <p class="muted">연말 누적 수익률은 그해 말까지 넣은 돈 전체 대비 평가 수익률입니다.</p>
+      <div class="tablewrap">
+        <table data-source="yearly" data-row-key="strategy,year" data-sort-table="yearly">
+          <thead><tr>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
+            <th data-field="invested_cum">누적 투자금</th><th data-field="value_end">연말 평가액</th>
+            <th data-field="ret_pct">연말 누적 수익률</th><th data-field="dca_ret_pct">월 적립 누적 수익률</th>
+          </tr></thead>
+          <tbody data-draw="st-yrtable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fg-extreme-fear-entry-rules" class="stack-md">
+      <h3>매수 조건</h3>
+      <ul class="caveats">
+<li><b>조건</b> 전날은 Extreme Fear가 아니고 당일 Extreme Fear가 된 날 (연속 구간의 첫날)</li>
+<li><b>매수</b> TQQQ, QLD, SOXL 각 $10,000 (신호 1회당 총 $30,000)</li>
+<li><b>체결</b> 신호일(장 마감 후 지수 확정) 다음 거래일 시가에 매수</li>
+<li><b>보유</b> 매도 없이 끝까지 보유, 소수점 매수 허용, 수수료·세금 미반영</li>
+<li><b>주가</b> 야후 파이낸스 수정주가 (분할·배당 반영)</li>
+<li><b>지수</b> CNN Fear &amp; Greed (2011~2021-01 아카이브, 이후 CNN 공식 등급) — whit3rabbit/fear-greed-data</li>
+      </ul>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id=fg-extreme-fear-entry">—</span></p>
+    </section>
+
+    <details id="fg-extreme-fear-entry-trades">
+      <summary>매수 내역 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="trades" data-row-key="strategy,signal_date" data-sort-table="trades">
+          <thead><tr>
+            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            <th data-field="px_TQQQ">TQQQ 체결가</th><th data-field="px_QLD">QLD 체결가</th><th data-field="px_SOXL">SOXL 체결가</th><th data-field="total">투자금</th>
+          </tr></thead>
+          <tbody data-draw="st-trtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+
+  <details id="notes">
+    <summary>계산 방식과 주의할 점</summary>
+    <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+      <li>신호는 장 마감 후 확정된 값으로 판단하고, 매수는 다음 거래일 시가에 체결한 것으로 계산했습니다. 신호가 난 날 종가에 사는 것은 불가능하기 때문입니다.</li>
+      <li>한 번 산 주식은 팔지 않습니다. 소수점 주식 매수를 허용했고, 수수료·세금·환전 비용은 넣지 않았습니다.</li>
+      <li>주가는 야후 파이낸스 수정주가(분할·배당 반영)입니다.</li>
+      <li>공포탐욕지수는 2011~2021년 1월이 공개 아카이브, 그 뒤는 CNN 공식 값입니다(whit3rabbit/fear-greed-data). 아카이브에는 2020-06-05 ~ 2020-07-09가 비어 있어 그 기간엔 신호가 없습니다.</li>
+      <li>"매월 나눠 매수"는 전략이 실제로 쓴 총액을 같은 기간의 매월 첫 거래일 시가에 똑같이 나눠 산 경우입니다. 돈이 들어가는 시점이 달라 누적 투자금 곡선은 서로 다릅니다.</li>
+      <li>3배 레버리지 ETF는 오래 들고 있으면 기초지수와 크게 다르게 움직입니다. 2011년 이후는 기술주가 크게 오른 기간이라 결과가 좋게 나온 면이 있습니다.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+/* 공통 도구: 서식, 차트, 탭 */
+window.BX = (function () {
+  const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = {
+    usd: (v) => v == null ? '—' : (v < 0 ? '-$' : '$') + nf0.format(Math.abs(v)),
+    usd2: (v) => v == null ? '—' : '$' + nf2.format(v),
+    pct: (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%',
+    num1: (v) => v == null ? '—' : v.toFixed(1),
+    int: (v) => v == null ? '—' : nf0.format(v),
+    mult: (v) => v == null ? '—' : v.toFixed(2),
+    text: (v) => v == null ? '—' : String(v),
+  };
+  const parse = d3.utcParse('%Y-%m-%d');
+  const day = d3.utcFormat('%Y-%m-%d');
+  const sidOf = (el) => { const s = el.closest('[data-sid]'); return s ? s.dataset.sid : null; };
+  const color = (i) => (window.dash && dash.colors && dash.colors[i]) || 'currentColor';
+
+  function niceTicks(lo, hi, base) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(lo)) - 1; e <= Math.ceil(Math.log10(hi)) + 1; e++) {
+      for (const m of base) { const v = m * Math.pow(10, e); if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+    }
+    return out;
+  }
+  function logTicks(lo, hi) {
+    for (const base of [[1, 2, 5], [1, 3], [1]]) { const t = niceTicks(lo, hi, base); if (t.length <= 7) return t.length >= 2 ? t : [lo, hi]; }
+    return [lo, hi];
+  }
+
+  /* 선 차트. o = {label, series:[{name, color, points:[[Date, v]], width, step}], log, yFmt, tipFmt,
+     yDomain, bands:[{y0, y1, fill, label}], markers:{name, color, points:[[Date, v]]}, height} */
+  function lineChart(el, o) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), H = o.height || (el.classList.contains('short') ? 220 : 280);
+    const pts = o.series.flatMap((s) => s.points).filter((p) => p[1] != null && (!o.log || p[1] > 0));
+    if (!pts.length) { el.textContent = '—'; return; }
+    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p[0]));
+    let yd = o.yDomain || d3.extent(pts, (p) => p[1]);
+    if (o.log) yd = [yd[0] * 0.9, yd[1] * 1.1];
+    const y = (o.log ? d3.scaleLog() : d3.scaleLinear()).domain(yd);
+    if (!o.log && !o.yDomain) y.nice();
+    const ticks = o.log ? logTicks(yd[0], yd[1]) : y.ticks(Math.max(3, Math.round(H / 60)));
+
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', o.label);
+    const probe = svg.append('g').selectAll('text').data(ticks).join('text').text(o.yFmt);
+    const ml = Math.ceil(d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 30) + 12;
+    probe.remove();
+    const m = { l: ml, r: 14, t: 10, b: 26 };
+    x.range([m.l, W - m.r]); y.range([H - m.b, m.t]);
+
+    for (const b of o.bands || []) {
+      const y0 = y(Math.max(b.y0, y.domain()[0])), y1 = y(Math.min(b.y1, y.domain()[1]));
+      svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y1).attr('height', Math.max(0, y0 - y1))
+        .style('fill', b.fill).style('opacity', 0.12);
+      if (b.label) svg.append('text').attr('x', W - m.r - 4).attr('y', y1 + 14).attr('text-anchor', 'end').text(b.label);
+    }
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(ticks).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r)).tickSizeOuter(0))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickSizeOuter(0));
+    if (o.refLine != null) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.refLine)).attr('y2', y(o.refLine))
+        .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1);
+    }
+    for (const s of o.series) {
+      const line = d3.line().defined((p) => p[1] != null && (!o.log || p[1] > 0)).x((p) => x(p[0])).y((p) => y(p[1]));
+      if (s.step) line.curve(d3.curveStepAfter);
+      svg.append('path').datum(s.points).attr('d', line)
+        .style('fill', 'none').style('stroke', s.color).style('stroke-width', s.width || 2).style('stroke-linejoin', 'round');
+    }
+    if (o.markers) {
+      svg.append('g').selectAll('circle').data(o.markers.points.filter((p) => p[1] != null)).join('circle')
+        .attr('cx', (p) => x(p[0])).attr('cy', (p) => y(p[1])).attr('r', 3.2)
+        .style('fill', o.markers.color).style('stroke', 'var(--color-bg)').style('stroke-width', 1);
+    }
+
+    // 툴팁
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0);
+    const dots = svg.append('g');
+    const bis = d3.bisector((p) => p[0]).center;
+    const show = (ev) => {
+      const [mx] = d3.pointer(ev, svg.node());
+      const dt = x.invert(Math.max(m.l, Math.min(W - m.r, mx)));
+      const ref = o.series[0].points; const i = bis(ref, dt); const d0 = ref[i][0];
+      const rows = o.series.map((s) => { const j = bis(s.points, d0); return { s, p: s.points[j] }; })
+        .filter((r) => r.p && r.p[1] != null && Math.abs(r.p[0] - d0) < 8 * 864e5);
+      guide.attr('x1', x(d0)).attr('x2', x(d0)).style('opacity', 1);
+      dots.selectAll('circle').data(rows).join('circle').attr('r', 4).attr('cx', (r) => x(r.p[0])).attr('cy', (r) => y(r.p[1]))
+        .style('fill', (r) => r.s.color).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+      const head = document.createElement('span'); head.className = 'd'; head.textContent = day(d0);
+      const lines = rows.map((r) => {
+        const row = document.createElement('span'); row.className = 'r';
+        const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = r.s.color;
+        const t = document.createElement('span'); t.textContent = `${r.s.name} ${o.tipFmt ? o.tipFmt(r.p[1], r.s, r.p) : o.yFmt(r.p[1])}`;
+        row.append(sw, t); return row;
+      });
+      if (o.markers) {
+        const hit = o.markers.points.find((p) => +p[0] === +d0);
+        if (hit) { const r = document.createElement('span'); r.className = 'r'; r.textContent = o.markers.name; lines.push(r); }
+      }
+      tip.replaceChildren(head, ...lines); tip.hidden = false;
+      const tw = tip.offsetWidth, px = x(d0);
+      tip.style.left = (px + 12 + tw > W ? Math.max(0, px - 12 - tw) : px + 12) + 'px';
+      tip.style.top = m.t + 'px';
+    };
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove pointerdown', show)
+      .on('pointerleave', () => { tip.hidden = true; guide.style('opacity', 0); dots.selectAll('circle').remove(); });
+  }
+
+  /* 가로 막대 묶음. groups = [{name, bars:[{label, value, color}]}], 값은 % */
+  function barGroups(el, groups, vfmt) {
+    el.replaceChildren();
+    const vals = groups.flatMap((g) => g.bars.map((b) => b.value)).filter((v) => v != null);
+    const hi = Math.max(1e-9, d3.max(vals, Math.abs) || 1);
+    for (const g of groups) {
+      const box = document.createElement('div'); box.className = 'bargroup';
+      if (g.name) { const n = document.createElement('div'); n.className = 'name'; n.textContent = g.name; box.appendChild(n); }
+      for (const b of g.bars) {
+        const row = document.createElement('div'); row.className = 'barrow';
+        const l = document.createElement('span'); l.textContent = b.label;
+        const tr = document.createElement('span'); tr.className = 'track';
+        const f = document.createElement('span'); f.className = 'fill';
+        f.style.width = (b.value == null ? 0 : Math.abs(b.value) / hi * 100) + '%'; f.style.background = b.color;
+        tr.appendChild(f);
+        const v = document.createElement('span'); v.className = 'v'; v.textContent = vfmt(b.value);
+        row.append(l, tr, v); box.appendChild(row);
+      }
+      el.appendChild(box);
+    }
+  }
+
+  /* 정렬 상태 (표마다) */
+  const sort = {};
+  function sorted(table, rows, defField, defDir) {
+    const s = sort[table] || { field: defField, dir: defDir };
+    const k = s.field, m = s.dir === 'asc' ? 1 : -1;
+    return rows.slice().sort((a, b) => {
+      const va = a[k], vb = b[k];
+      if (va == null) return 1; if (vb == null) return -1;
+      return (va > vb ? 1 : va < vb ? -1 : 0) * m;
+    });
+  }
+  function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+  function toneCls(v) { return v == null ? '' : v > 0 ? 'good' : v < 0 ? 'bad' : ''; }
+
+  function openTab(id) {
+    const secs = document.querySelectorAll('.bx section.tab');
+    let found = false;
+    secs.forEach((s) => { if (s.id === id) found = true; });
+    if (!found) id = 'overview';
+    secs.forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.bx .tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    if (window.dash && dash.setLink) dash.setLink(id);
+  }
+
+  return { fmt, parse, day, sidOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
+})();
+</script>
+
+<script>
+/* 탭, 정렬, 범례 색 (듣기와 class/style/hidden/aria 만 설정) */
+(function () {
+  document.querySelectorAll('.bx .tabs button').forEach((b) => b.addEventListener('click', () => BX.openTab(b.dataset.tab)));
+  document.querySelectorAll('.bx .sw.s0, .bx .dot.s0').forEach((e) => { e.style.background = BX.color(0); });
+  document.querySelectorAll('.bx .sw.s1, .bx .dot.s1').forEach((e) => { e.style.background = BX.color(1); });
+  document.querySelectorAll('.bx table[data-sort-table]').forEach((t) => {
+    t.querySelector('thead').addEventListener('click', (ev) => {
+      const th = ev.target.closest('th[data-field]'); if (!th) return;
+      const key = t.dataset.sortTable, f = th.dataset.field;
+      const cur = BX.sort[key];
+      BX.sort[key] = { field: f, dir: cur && cur.field === f && cur.dir === 'desc' ? 'asc' : 'desc' };
+      document.querySelectorAll(`.bx table[data-sort-table="${key}"] th`).forEach((h) =>
+        h.setAttribute('aria-sort', h.dataset.field === f ? (BX.sort[key].dir === 'asc' ? 'ascending' : 'descending') : 'none'));
+      dash.draw({ strategies: 'ov-table', tickers: 'st-tktable', yearly: 'st-yrtable', trades: 'st-trtable' }[key]);
+    });
+  });
+  document.querySelectorAll('.bx table[data-sort-table="strategies"] tbody').forEach((tb) => tb.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-go]'); if (b) { BX.openTab(b.dataset.go); window.scrollTo({ top: 0 }); }
+  }));
+  const h = (location.hash || '').replace('#', '');
+  BX.openTab(h || 'overview');
+  window.addEventListener('beforeprint', () => document.querySelectorAll('.bx section.tab').forEach((s) => { s.dataset.wasHidden = s.hidden ? '1' : ''; s.hidden = false; }));
+  window.addEventListener('afterprint', () => document.querySelectorAll('.bx section.tab').forEach((s) => { s.hidden = s.dataset.wasHidden === '1'; }));
+})();
+</script>
+
+<script>
+/* 그림: 데이터가 정하는 모든 것 */
+(function () {
+  const F = BX.fmt;
+  const rowsFor = (id, sid) => { const r = dash.data(id); return { st: r.status, msg: r.message, rows: r.status === 'ok' ? r.data.filter((x) => !sid || x.strategy === sid) : [] }; };
+  const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+
+  dash.draw('st-num', (el) => {
+    const r = dash.data('strategies'), sid = BX.sidOf(el);
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const row = r.data.find((x) => x.id === sid); const v = row ? row[el.dataset.field] : null;
+    el.textContent = (F[el.dataset.fmt] || F.text)(v);
+    if (el.dataset.tone === 'sign') { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); }
+  });
+
+  dash.draw('st-cmp', (el) => {
+    const r = dash.data('strategies'), sid = BX.sidOf(el);
+    if (r.status !== 'ok') return;
+    const row = r.data.find((x) => x.id === sid); const up = !row || row.xirr_diff_pp >= 0;
+    el.parentElement.querySelectorAll('[data-cmp]').forEach((s) => { s.hidden = (s.dataset.cmp === 'up') !== up; });
+  });
+
+  dash.draw('ov-bars', (el) => {
+    const r = dash.data('strategies');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    BX.barGroups(el, r.data.map((s) => ({ name: s.short, bars: [
+      { label: '신호', value: s.xirr_pct, color: BX.color(0) },
+      { label: '월 적립', value: s.dca_xirr_pct, color: BX.color(1) }] })), F.pct);
+  });
+
+  dash.draw('ov-table', (tb) => {
+    const r = dash.data('strategies');
+    if (r.status !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...BX.sorted('strategies', r.data, 'xirr_pct', 'desc').map((s) => {
+      const tr = document.createElement('tr'); tr.dataset.key = s.id;
+      const c0 = document.createElement('td'); c0.className = 'wrap';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'linkbtn'; b.dataset.go = s.id; b.textContent = s.short;
+      c0.appendChild(b);
+      tr.append(c0, BX.td(s.start), BX.td(F.int(s.n_buys)), BX.td(F.usd(s.invested)), BX.td(F.usd(s.value)),
+        BX.td(F.pct(s.ret_pct), BX.toneCls(s.ret_pct)), BX.td(F.pct(s.xirr_pct), BX.toneCls(s.xirr_pct)),
+        BX.td(F.pct(s.dca_xirr_pct), BX.toneCls(s.dca_xirr_pct)),
+        BX.td((s.xirr_diff_pp > 0 ? '+' : '') + F.num1(s.xirr_diff_pp), BX.toneCls(s.xirr_diff_pp)),
+        BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)));
+      return tr;
+    }));
+  });
+
+  dash.draw('st-mult', (el) => {
+    const { st, rows } = rowsFor('equity', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    const pts = (k) => rows.map((d) => [BX.parse(d.date), d[k]]);
+    BX.lineChart(el, {
+      label: '투자금 대비 평가액 배수, 신호 매수와 매월 나눠 매수 비교', log: true, refLine: 1,
+      yFmt: (v) => (+v.toPrecision(2)) + '배',
+      tipFmt: (v) => `${v.toFixed(2)}배 (${F.pct((v - 1) * 100)})`,
+      series: [{ name: '신호', color: BX.color(0), points: pts('mult') }, { name: '월 적립', color: BX.color(1), points: pts('dca_mult') }],
+    });
+  });
+
+  dash.draw('st-money', (el) => {
+    const { st, rows } = rowsFor('equity', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    const pts = (k) => rows.map((d) => [BX.parse(d.date), d[k]]);
+    BX.lineChart(el, {
+      label: '누적 투자금과 평가액', log: true,
+      yFmt: (v) => d3.format('$~s')(v).replace('G', 'B'), tipFmt: (v) => F.usd(v),
+      series: [{ name: '투자금', color: 'var(--cds-chart-muted)', points: pts('invested'), step: true },
+               { name: '평가액', color: BX.color(0), points: pts('value') }],
+    });
+  });
+
+  dash.draw('st-tkbars', (el) => {
+    const { st, rows } = rowsFor('tickers', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    BX.barGroups(el, rows.map((t) => ({ name: t.ticker, bars: [
+      { label: '신호', value: t.xirr_pct, color: BX.color(0) }, { label: '월 적립', value: t.dca_xirr_pct, color: BX.color(1) }] })), F.pct);
+  });
+
+  dash.draw('st-yrbars', (el) => {
+    const { st, rows } = rowsFor('yearly', BX.sidOf(el));
+    if (st !== 'ok') { fail(el, st); return; }
+    BX.barGroups(el, [{ name: '', bars: rows.map((y) => ({ label: String(y.year), value: y.n_signals, color: BX.color(0) })) }],
+      (v) => F.int(v) + '일');
+  });
+
+  dash.draw('st-fg', (el) => {
+    const sid = BX.sidOf(el);
+    const fg = dash.data('fear_greed'), tr = rowsFor('trades', sid), sr = dash.data('strategies');
+    if (fg.status !== 'ok' || tr.st !== 'ok' || sr.status !== 'ok') { fail(el, [fg.status, tr.st].includes('error') ? 'error' : 'loading'); return; }
+    const s = sr.data.find((x) => x.id === sid); const start = s ? s.start : '0000';
+    const pts = fg.data.filter((d) => d.date >= start).map((d) => [BX.parse(d.date), d.score]);
+    BX.lineChart(el, {
+      label: '공포탐욕지수와 매수 신호', yDomain: [0, 100], yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
+      bands: [{ y0: 0, y1: 25, fill: 'var(--color-bad)', label: 'Extreme Fear' }],
+      series: [{ name: '지수', color: BX.color(0), points: pts, width: 1.2 }],
+      markers: { name: '매수 신호', color: BX.color(1), points: tr.rows.map((t) => [BX.parse(t.signal_date), t.indicator]) },
+    });
+  });
+
+  dash.draw('st-tktable', (tb) => {
+    const { st, rows } = rowsFor('tickers', BX.sidOf(tb));
+    if (st !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...BX.sorted('tickers', rows, 'xirr_pct', 'desc').map((t) => {
+      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(t.strategy)},${encodeURIComponent(t.ticker)}`;
+      tr.append(BX.td(t.ticker), BX.td(F.int(t.n_buys)), BX.td(F.usd(t.invested)), BX.td(F.usd(t.value)),
+        BX.td(F.pct(t.ret_pct), BX.toneCls(t.ret_pct)), BX.td(F.pct(t.xirr_pct), BX.toneCls(t.xirr_pct)),
+        BX.td(F.pct(t.dca_xirr_pct), BX.toneCls(t.dca_xirr_pct)), BX.td(F.pct(t.worst_pct), BX.toneCls(t.worst_pct)),
+        BX.td(F.usd2(t.avg_cost)), BX.td(F.usd2(t.last_price)));
+      return tr;
+    }));
+  });
+
+  dash.draw('st-yrtable', (tb) => {
+    const { st, rows } = rowsFor('yearly', BX.sidOf(tb));
+    if (st !== 'ok') { tb.replaceChildren(); return; }
+    tb.replaceChildren(...BX.sorted('yearly', rows, 'year', 'asc').map((y) => {
+      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(y.strategy)},${y.year}`;
+      tr.append(BX.td(String(y.year)), BX.td(F.int(y.n_signals)), BX.td(F.usd(y.invested_year)), BX.td(F.usd(y.invested_cum)),
+        BX.td(F.usd(y.value_end)), BX.td(F.pct(y.ret_pct), BX.toneCls(y.ret_pct)), BX.td(F.pct(y.dca_ret_pct), BX.toneCls(y.dca_ret_pct)));
+      return tr;
+    }));
+  });
+
+  dash.draw('st-trtable', (tb) => {
+    const { st, rows } = rowsFor('trades', BX.sidOf(tb));
+    if (st !== 'ok') { tb.replaceChildren(); return; }
+    const pxCols = [...tb.closest('table').querySelectorAll('th[data-field^="px_"]')].map((h) => h.dataset.field);
+    tb.replaceChildren(...BX.sorted('trades', rows, 'signal_date', 'desc').map((t) => {
+      const tr = document.createElement('tr'); tr.dataset.key = `${encodeURIComponent(t.strategy)},${t.signal_date}`;
+      tr.append(BX.td(t.signal_date), BX.td(t.exec_date), BX.td(t.indicator == null ? '—' : t.indicator.toFixed(1)),
+        ...pxCols.map((c) => BX.td(F.usd2(t[c]))), BX.td(F.usd(t.total)));
+      return tr;
+    }));
+  });
+})();
+</script>

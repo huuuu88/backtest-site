@@ -31,17 +31,18 @@ def build(ctx) -> list[Strategy]:
     every_day = fg.index[ef]
     entry_day = fg.index[ef & ~ef.shift(1, fill_value=False)]
 
-    base = dict(group="공포탐욕지수", tickers=tickers, amount=amount, start=start, indicator=ind)
+    base = dict(group="공포탐욕지수", tickers=tickers, amount=amount, start=start, indicator=ind,
+                indicator_key="fear_greed")
     return [
         Strategy(
-            id="fg-extreme-fear-daily",
+            id="fg-extreme-fear-daily", short="Extreme Fear 매일 매수",
             title="Extreme Fear인 날마다 TQQQ·QLD·SOXL 각 $10,000 매수",
             summary="공포탐욕지수 등급이 Extreme Fear인 모든 거래일에 세 종목을 각각 1만 달러씩 사서 보유",
             rules=[("조건", "CNN 공포탐욕지수 등급 = Extreme Fear (지수 25 미만)인 모든 날"),
                    ("매수", "TQQQ, QLD, SOXL 각 $10,000 (신호 1회당 총 $30,000)")] + COMMON_RULES,
             signal_dates=every_day, **base),
         Strategy(
-            id="fg-extreme-fear-entry",
+            id="fg-extreme-fear-entry", short="Extreme Fear 첫날만 매수",
             title="Extreme Fear 진입일에만 TQQQ·QLD·SOXL 각 $10,000 매수",
             summary="공포탐욕지수가 Extreme Fear로 새로 들어선 첫날에만 세 종목을 각각 1만 달러씩 사서 보유",
             rules=[("조건", "전날은 Extreme Fear가 아니고 당일 Extreme Fear가 된 날 (연속 구간의 첫날)"),

@@ -1,0 +1,95 @@
+  <section id="{{SID}}" class="tab" role="tabpanel" data-sid="{{SID}}" hidden>
+    <div class="stack-sm">
+      <h2>{{TITLE}}</h2>
+      <p class="muted">{{SUMMARY}}</p>
+      <p class="lead">총 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{SID}}">—</b>를 넣어 지금 <b class="num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id={{SID}}">—</b>가 됐습니다.
+        연환산 수익률은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="xirr_pct" data-where="id={{SID}}">—</b>로,
+        같은 돈을 매월 나눠 샀을 때(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id={{SID}}">—</b>)보다
+        <b class="num" data-draw="st-num" data-fmt="num1" data-source="strategies" data-field="xirr_gap_pp" data-where="id={{SID}}">—</b>%p
+        <span data-cmp="up">높습니다.</span><span data-cmp="down" hidden>낮습니다.</span><span data-draw="st-cmp"></span></p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><span class="lab">총 투자금</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{SID}}">—</span><span class="lab">매수 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id={{SID}}">—</span>건 · 신호 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_signals" data-where="id={{SID}}">—</span>일</span></div>
+      <div class="card"><span class="lab">현재 평가액</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id={{SID}}">—</span><span class="lab">투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id={{SID}}">—</span>배</span></div>
+      <div class="card"><span class="lab">연환산 수익률 (XIRR)</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id={{SID}}">—</span><span class="lab">월 적립은 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id={{SID}}">—</span></span></div>
+      <div class="card"><span class="lab">가장 나빴던 순간</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="worst_pct" data-where="id={{SID}}">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="worst_date" data-where="id={{SID}}">—</span> 평가 수익률</span></div>
+    </div>
+
+    <section id="{{SID}}-mult" class="stack-md">
+      <h3>투자금 대비 몇 배가 됐나 (로그 눈금)</h3>
+      <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다. 주황 선은 같은 총액을 매월 첫 거래일에 나눠 산 경우입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="{{SID}}-money" class="stack-md">
+      <h3>넣은 돈과 평가액 (로그 눈금)</h3>
+      <ul class="legend"><li><span class="sw muted"></span>누적 투자금</li><li><span class="sw s0"></span>평가액</li></ul>
+      <div class="chart short" data-draw="st-money" data-source="equity"></div>
+    </section>
+
+    <div class="row2">
+      <section id="{{SID}}-tk" class="stack-md">
+        <h3>종목별 연환산 수익률</h3>
+        <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+        <div class="bars" data-draw="st-tkbars" data-source="tickers"></div>
+      </section>
+      <section id="{{SID}}-yr" class="stack-md">
+        <h3>연도별 매수한 날 수</h3>
+        <p class="muted">신호가 몰린 해에 돈이 많이 들어갔습니다.</p>
+        <div class="bars" data-draw="st-yrbars" data-source="yearly"></div>
+      </section>
+    </div>
+{{FG}}
+    <section id="{{SID}}-tickers" class="stack-md">
+      <h3>종목별 성과</h3>
+      <div class="tablewrap">
+        <table data-source="tickers" data-row-key="strategy,ticker" data-sort-table="tickers">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="n_buys">매수</th><th data-field="invested">투자금</th>
+            <th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th><th data-field="xirr_pct">연환산</th>
+            <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="worst_pct">최악 평가수익률</th>
+            <th data-field="avg_cost">평균 단가</th><th data-field="last_price">현재가</th>
+          </tr></thead>
+          <tbody data-draw="st-tktable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="{{SID}}-years" class="stack-md">
+      <h3>연도별 성과</h3>
+      <p class="muted">연말 누적 수익률은 그해 말까지 넣은 돈 전체 대비 평가 수익률입니다.</p>
+      <div class="tablewrap">
+        <table data-source="yearly" data-row-key="strategy,year" data-sort-table="yearly">
+          <thead><tr>
+            <th data-field="year">연도</th><th data-field="n_signals">매수한 날</th><th data-field="invested_year">그해 투자금</th>
+            <th data-field="invested_cum">누적 투자금</th><th data-field="value_end">연말 평가액</th>
+            <th data-field="ret_pct">연말 누적 수익률</th><th data-field="dca_ret_pct">월 적립 누적 수익률</th>
+          </tr></thead>
+          <tbody data-draw="st-yrtable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="{{SID}}-rules" class="stack-md">
+      <h3>매수 조건</h3>
+      <ul class="caveats">
+{{RULES}}
+      </ul>
+      <p class="muted">아직 체결 전인 신호: <span data-draw="st-num" data-fmt="text" data-source="strategies" data-field="pending" data-where="id={{SID}}">—</span></p>
+    </section>
+
+    <details id="{{SID}}-trades">
+      <summary>매수 내역 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="trades" data-row-key="strategy,signal_date" data-sort-table="trades">
+          <thead><tr>
+            <th data-field="signal_date">신호일</th><th data-field="exec_date">체결일</th><th data-field="indicator">지수</th>
+            {{TH_PX}}<th data-field="total">투자금</th>
+          </tr></thead>
+          <tbody data-draw="st-trtable"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
