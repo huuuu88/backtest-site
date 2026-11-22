@@ -469,7 +469,7 @@ window.BX = (function () {
     const tab = BX.sidOf(tb), cur = BX.curOf(tab);
     const { st, rows } = rowsFor('yearly', tab);
     if (st !== 'ok') { tb.replaceChildren(); return; }
-    const retCols = [...tb.closest('table').querySelectorAll('th[data-field^="ret_"]')].map((h) => h.dataset.field);
+    const retCols = [...tb.closest('table').querySelectorAll('th[data-field^="yr_"], th[data-field^="ret_"]')].map((h) => h.dataset.field);
     tb.replaceChildren(...BX.sorted('yearly', rows, 'year', 'asc').map((y) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(y.tab, y.year);
       tr.append(BX.td(String(y.year)), BX.td(F.int(y.n_signals)), BX.td(F.usd(y.invested_year, cur)), BX.td(F.usd(y.invested_cum, cur)),

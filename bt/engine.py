@@ -201,15 +201,23 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
     dca_total = _summary(dca_all, dca_port, end) if total["invested"] else {}
 
     # 연도별
+    # ret_year: 그해 수익률 = 수익률 지수의 (그해 말 / 직전 해 말) - 1. 새로 넣은 돈의 효과는 빠진다.
+    #           첫 매수가 있던 해는 첫 매수일 시가(지수 1)부터 계산.
     yearly = []
+    nav_prev = 1.0
     for y, g in port.groupby(pd.DatetimeIndex(port.index).year):
         n_sig = int(((sig.year == y) & (sig <= end)).sum())
         last = g.iloc[-1]
+        nav_end = nav.reindex(g.index).dropna()
+        ret_year = float(nav_end.iloc[-1] / nav_prev - 1) if len(nav_end) else None
+        if len(nav_end):
+            nav_prev = float(nav_end.iloc[-1])
         yearly.append({
             "year": int(y), "n_signals": n_sig,
             "invested_year": float(all_buys.loc[all_buys["exec_date"].dt.year == y, "amount"].sum()) if len(all_buys) else 0.0,
             "invested_cum": float(last["invested"]), "value_end": float(last["value"]),
             "ret_cum": float(last["value"] / last["invested"] - 1) if last["invested"] else None,
+            "ret_year": ret_year,
         })
 
     fmt = lambda ix: [d.strftime("%Y-%m-%d") for d in pd.DatetimeIndex(ix)]

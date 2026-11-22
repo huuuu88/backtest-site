@@ -94,6 +94,7 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
                 row = by_year.setdefault(y["year"], {
                     "tab": tab, "year": y["year"], "n_signals": y["n_signals"],
                     "invested_year": round(y["invested_year"]), "invested_cum": round(y["invested_cum"])})
+                row[f"yr_{t}"] = _pct(y["ret_year"])
                 row[f"ret_{t}"] = _pct(y["ret_cum"])
                 row[f"value_{t}"] = round(y["value_end"])
         yearly += list(by_year.values())
@@ -117,7 +118,7 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
 NOTES = {
     "strategies": "전략(탭×종목)별 요약. 종목마다 독립 계좌. 수익률·XIRR·MDD 는 % 단위, MDD 는 수익률 지수 기준. "
                   "비교 기준(dca_)은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
-    "yearly": "탭·연도별 신호 일수, 종목 1개당 투자금, 종목별 연말 누적 수익률(ret_<티커>)과 평가액(value_<티커>).",
+    "yearly": "탭·연도별 신호 일수, 종목 1개당 투자금, 종목별 그해 수익률(yr_<티커>, 1/1~12/31 수익률 지수 기준, 첫 해는 첫 매수일부터), 연말 누적 수익률(ret_<티커>)과 평가액(value_<티커>).",
     "equity": "전략별 누적 투자금·평가액·배수(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(그 주의 최저값).",
     "trades": "탭별 신호일 매수 내역. 신호 다음 거래일 시가에 체결. amount 는 종목 1개당 금액, px_<티커> 는 체결가(전략 통화).",
     "fear_greed": "CNN 공포탐욕지수 일별 값. whit3rabbit/fear-greed-data 의 fear-greed.csv + CNN 최신값 보충.",
@@ -142,7 +143,8 @@ def render_page(strategies, results) -> str:
         legend = "".join(f'<li><span class="sw {TICKER_COLOR[i]}"></span>{e(t)}</li>' for i, t in enumerate(tickers))
         cards = "\n".join(card.replace("{{T}}", e(t)).replace("{{ID}}", e(f"{tab}-{t}")).replace("{{C}}", TICKER_COLOR[i])
                           for i, t in enumerate(tickers))
-        th_ret = "".join(f'<th data-field="ret_{e(t)}">{e(t)} 누적 수익률</th>' for t in tickers)
+        th_ret = ("".join(f'<th data-field="yr_{e(t)}">{e(t)} 그해 수익률</th>' for t in tickers)
+                  + "".join(f'<th data-field="ret_{e(t)}">{e(t)} 누적 수익률</th>' for t in tickers))
         th_px = "".join(f'<th data-field="px_{e(t)}">{e(t)} 체결가({cur})</th>' for t in tickers)
         first_id = e(f"{tab}-{tickers[0]}")
         sec = (section.replace("{{FG}}", fg_block if s0.indicator_key == "fear_greed" else "")
