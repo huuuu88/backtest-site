@@ -78,6 +78,7 @@ def ath_sells(close: pd.Series, score: pd.Series, ef_dates, start) -> pd.Series:
     return pd.Series(out, dtype=float)
 
 
+# 제외한 전략 (2026-11-22, 사용자 결정): "단계 매도 10%" — 5%보다 세 종목 모두 성과가 낮아 뺐다.
 # 제외한 전략 (2026-11-22, 사용자 결정): "Extreme Fear 첫날만 매수" — 매일 매수보다 성과가 좋지 않아 뺐다.
 # (2020~: TQQQ 연 +21%대·QLD +20%대·SOXL +9%대로 매일 매수보다 낮음)
 
@@ -97,7 +98,6 @@ def build(ctx) -> list[Strategy]:
     variants = [  # (탭 접미사, 짧은 이름, 매도 비율)
         ("", "매일 매수", 0.0),
         ("-sell5", "매수 + 단계 매도 5%", 0.05),
-        ("-sell10", "매수 + 단계 매도 10%", 0.10),
         ("-ath", "매수 + 신고가 매도", "ath"),
     ]
     for cur, c in CURRENCY.items():
