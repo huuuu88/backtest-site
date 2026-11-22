@@ -10,9 +10,9 @@
 .bx .num { font-variant-numeric: tabular-nums; }
 .bx .stack-sm { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
 .bx .stack-md { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
-.bx .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.bx .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
 .bx .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-.bx .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.7rem; line-height: 1.15; overflow-wrap: anywhere; }
+.bx .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(1.15rem, 4.6vw, 1.7rem); line-height: 1.15; overflow-wrap: anywhere; }
 .bx .card .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .bx .good { color: var(--color-ok); }
 .bx .bad { color: var(--color-bad); }
@@ -28,6 +28,7 @@
 .bx .sw.muted { background: var(--cds-chart-muted); }
 .bx .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .bx .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
+.bx .tip[hidden] { display: none; }
 .bx .tip .d { color: var(--cds-text-secondary); }
 .bx .tip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .bx .bars { display: flex; flex-direction: column; gap: 6px; }
@@ -402,7 +403,7 @@ window.BX = (function () {
     const pts = fg.data.filter((d) => d.date >= start).map((d) => [BX.parse(d.date), d.score]);
     BX.lineChart(el, {
       label: '공포탐욕지수와 매수 신호', yDomain: [0, 100], yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
-      bands: [{ y0: 0, y1: 25, fill: 'var(--color-bad)', label: 'Extreme Fear' }],
+      bands: [{ y0: 0, y1: 25, fill: 'var(--color-bad)' }],
       series: [{ name: '지수', color: BX.color(0), points: pts, width: 1.2 }],
       markers: { name: '매수 신호', color: BX.color(1), points: tr.rows.map((t) => [BX.parse(t.signal_date), t.indicator]) },
     });
