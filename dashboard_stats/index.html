@@ -1,0 +1,638 @@
+<meta name="dash-one-writer">
+<style>
+.bx { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.bx h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.bx h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.bx h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+.bx p { margin: 0; line-height: 1.6; max-width: 72ch; }
+.bx .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.bx .lead { font-size: var(--cds-font-size-body); }
+.bx .num { font-variant-numeric: tabular-nums; }
+.bx .stack-sm { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.bx .stack-md { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.bx .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.bx .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.bx .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(1.15rem, 4.6vw, 1.7rem); line-height: 1.15; overflow-wrap: anywhere; }
+.bx .card .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bx .good { color: var(--color-ok); }
+.bx .bad { color: var(--color-bad); }
+.bx .chart { position: relative; min-height: 280px; width: 100%; }
+.bx .chart.short { min-height: 220px; }
+.bx .chart svg { display: block; overflow: visible; }
+.bx .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.bx .chart .tick line { stroke: var(--cds-chart-grid); }
+.bx .chart .domain { stroke: var(--cds-chart-axis); }
+.bx .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); list-style: none; margin: 0; padding: 0; }
+.bx .legend li { display: flex; align-items: center; gap: 6px; }
+.bx .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.bx .sw.muted { background: var(--cds-chart-muted); }
+.bx .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bx .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 8px 10px; font-size: var(--cds-font-size-caption); color: var(--color-fg); white-space: nowrap; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
+.bx .tip[hidden] { display: none; }
+.bx .tip .d { color: var(--cds-text-secondary); }
+.bx .tip .r { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.bx .bars { display: flex; flex-direction: column; gap: 6px; }
+.bx .barrow { display: grid; grid-template-columns: minmax(48px, 72px) 1fr 64px; align-items: center; gap: 8px; font-size: var(--cds-font-size-caption); }
+.bx .barrow .track { height: 12px; background: var(--color-panel); border-radius: 3px; position: relative; overflow: hidden; }
+.bx .barrow .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.bx .barrow .v { text-align: right; font-variant-numeric: tabular-nums; }
+.bx .bargroup { display: flex; flex-direction: column; gap: 3px; padding-bottom: 6px; }
+.bx .bargroup .name { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.bx .tablewrap { overflow: auto; max-height: 460px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.bx table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.bx th, .bx td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+.bx th { position: sticky; top: 0; background: var(--color-bg); font-weight: var(--cds-font-weight-medium); cursor: pointer; user-select: none; }
+.bx th[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.8em; }
+.bx th[aria-sort="descending"]::after { content: " ▼"; font-size: 0.8em; }
+.bx th:first-child, .bx td:first-child { text-align: left; }
+.bx td.wrap { white-space: normal; min-width: 180px; text-align: left; }
+.bx .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-xl); }
+.bx .row2 > * { min-width: 0; }
+.bx details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-md); }
+.bx summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.bx ul.caveats { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; line-height: 1.6; max-width: 75ch; }
+.bx .tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); overflow-x: auto; }
+.bx .tabs button { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--color-fg-muted); cursor: pointer; white-space: nowrap; }
+.bx .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.bx .tabs button:focus-visible, .bx .linkbtn:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.bx section.tab { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.bx section.tab[hidden] { display: none; }
+.bx .linkbtn { font: inherit; background: none; border: 0; padding: 0; color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; white-space: normal; }
+.bx .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); white-space: nowrap; }
+.bx .pill.ok { color: var(--color-ok); border-color: var(--color-ok); }
+.bx .pill.no { color: var(--color-bad); border-color: var(--color-bad); }
+@media print { .bx section.tab[hidden] { display: flex !important; } .bx .tabs { display: none; } .bx section.tab { break-before: page; } .bx .tablewrap { max-height: none; } }
+.bx h3.sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.bx .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .bx .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.bx .tname { display: flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+</style>
+
+<script>
+/* 공통 도구: 서식, 차트, 탭 */
+window.BX = (function () {
+  const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = {
+    usd: (v, cur) => {  // 금액: 원화는 억·만 단위, 달러는 $와 쉼표
+      if (v == null) return '—';
+      const a = Math.abs(v), sg = v < 0 ? '-' : '';
+      if (cur === 'USD') return sg + '$' + nf0.format(a);
+      if (a >= 1e8) return sg + (a / 1e8).toLocaleString('ko-KR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '억 원';
+      if (a >= 1e4) return sg + Math.round(a / 1e4).toLocaleString('ko-KR') + '만 원';
+      return sg + Math.round(a).toLocaleString('ko-KR') + '원';
+    },
+    usd2: (v, cur) => v == null ? '—' : cur === 'USD' ? '$' + nf2.format(v) : Math.round(v).toLocaleString('ko-KR') + '원',
+    axis: (cur) => cur === 'USD' ? (v) => d3.format('$~s')(v)
+      : (v) => v >= 1e8 ? (+(v / 1e8).toPrecision(3)) + '억' : v >= 1e4 ? (+(v / 1e4).toPrecision(3)) + '만' : String(v),
+    pct: (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%',
+    num1: (v) => v == null ? '—' : v.toFixed(1),
+    int: (v) => v == null ? '—' : nf0.format(v),
+    mult: (v) => v == null ? '—' : v.toFixed(2),
+    ratio: (v) => v == null ? '—' : v.toFixed(2),
+    text: (v) => v == null ? '—' : String(v),
+  };
+  const parse = d3.utcParse('%Y-%m-%d');
+  const day = d3.utcFormat('%Y-%m-%d');
+  const curOf = (tab) => { const r = window.dash ? dash.data('strategies') : null; const row = r && r.status === 'ok' ? r.data.find((x) => x.tab === tab) : null; return row ? row.currency : 'USD'; };
+  const sidOf = (el) => { const s = el.closest('[data-sid]'); return s ? s.dataset.sid : null; };
+  const color = (i) => (window.dash && dash.colors && dash.colors[i]) || 'currentColor';
+
+  function niceTicks(lo, hi, base) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(lo)) - 1; e <= Math.ceil(Math.log10(hi)) + 1; e++) {
+      for (const m of base) { const v = m * Math.pow(10, e); if (v >= lo * 0.999 && v <= hi * 1.001) out.push(v); }
+    }
+    return out;
+  }
+  function logTicks(lo, hi) {
+    for (const base of [[1, 2, 5], [1, 3], [1]]) { const t = niceTicks(lo, hi, base); if (t.length <= 7) return t.length >= 2 ? t : [lo, hi]; }
+    return [lo, hi];
+  }
+
+  /* 선 차트. o = {label, series:[{name, color, points:[[Date, v]], width, step}], log, yFmt, tipFmt,
+     yDomain, bands:[{y0, y1, fill, label}], markers:{name, color, points:[[Date, v]]}, height} */
+  function lineChart(el, o) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), H = o.height || (el.classList.contains('short') ? 220 : 280);
+    const pts = o.series.flatMap((s) => s.points).filter((p) => p[1] != null && (!o.log || p[1] > 0));
+    if (!pts.length) { el.textContent = '—'; return; }
+    const x = (o.xLinear ? d3.scaleLinear() : d3.scaleUtc()).domain(d3.extent(pts, (p) => p[0]));
+    let yd = o.yDomain || d3.extent(pts, (p) => p[1]);
+    if (o.log) yd = [yd[0] * 0.9, yd[1] * 1.1];
+    const y = (o.log ? d3.scaleLog() : d3.scaleLinear()).domain(yd);
+    if (!o.log && !o.yDomain) y.nice();
+    const ticks = o.log ? logTicks(yd[0], yd[1]) : y.ticks(Math.max(3, Math.round(H / 60)));
+
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', o.label);
+    const probe = svg.append('g').selectAll('text').data(ticks).join('text').text(o.yFmt);
+    const ml = Math.ceil(d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 30) + 12;
+    probe.remove();
+    const m = { l: ml, r: 14, t: 10, b: 26 };
+    x.range([m.l, W - m.r]); y.range([H - m.b, m.t]);
+
+    for (const b of o.bands || []) {
+      const y0 = y(Math.max(b.y0, y.domain()[0])), y1 = y(Math.min(b.y1, y.domain()[1]));
+      svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y1).attr('height', Math.max(0, y0 - y1))
+        .style('fill', b.fill).style('opacity', 0.12);
+      if (b.label) svg.append('text').attr('x', W - m.r - 4).attr('y', y1 + 14).attr('text-anchor', 'end').text(b.label);
+    }
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(ticks).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r)).tickSizeOuter(0))
+      .call((g) => g.select('.domain').remove());
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call((() => { const ax = d3.axisBottom(x).tickSizeOuter(0);
+        if (o.xTicks) ax.tickValues(o.xTicks); else ax.ticks(Math.max(2, Math.floor((W - m.l) / 80)));
+        if (o.xFmt) ax.tickFormat(o.xFmt); return ax; })());
+    if (o.refLine != null) {
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.refLine)).attr('y2', y(o.refLine))
+        .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1);
+    }
+    for (const s of o.series) {
+      const line = d3.line().defined((p) => p[1] != null && (!o.log || p[1] > 0)).x((p) => x(p[0])).y((p) => y(p[1]));
+      if (s.step) line.curve(d3.curveStepAfter);
+      svg.append('path').datum(s.points).attr('d', line)
+        .style('fill', 'none').style('stroke', s.color).style('stroke-width', s.width || 2).style('stroke-linejoin', 'round');
+    }
+    const marks = [].concat(o.markers || []);
+    for (const mk of marks) {
+      svg.append('g').selectAll('circle').data(mk.points.filter((p) => p[1] != null)).join('circle')
+        .attr('cx', (p) => x(p[0])).attr('cy', (p) => y(p[1])).attr('r', 3.2)
+        .style('fill', mk.color).style('stroke', 'var(--color-bg)').style('stroke-width', 1);
+    }
+
+    // 툴팁
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+    const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0);
+    const dots = svg.append('g');
+    const bis = d3.bisector((p) => p[0]).center;
+    const show = (ev) => {
+      const [mx] = d3.pointer(ev, svg.node());
+      const dt = x.invert(Math.max(m.l, Math.min(W - m.r, mx)));
+      const ref = o.series[0].points; const i = bis(ref, dt); const d0 = ref[i][0];
+      const rows = o.series.map((s) => { const j = bis(s.points, d0); return { s, p: s.points[j] }; })
+        .filter((r) => r.p && r.p[1] != null && Math.abs(r.p[0] - d0) < (o.xLinear ? 0.5 : 8 * 864e5));
+      guide.attr('x1', x(d0)).attr('x2', x(d0)).style('opacity', 1);
+      dots.selectAll('circle').data(rows).join('circle').attr('r', 4).attr('cx', (r) => x(r.p[0])).attr('cy', (r) => y(r.p[1]))
+        .style('fill', (r) => r.s.color).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+      const head = document.createElement('span'); head.className = 'd'; head.textContent = o.xFmt ? o.xFmt(d0) : day(d0);
+      const lines = rows.map((r) => {
+        const row = document.createElement('span'); row.className = 'r';
+        const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = r.s.color;
+        const t = document.createElement('span'); t.textContent = `${r.s.name} ${o.tipFmt ? o.tipFmt(r.p[1], r.s, r.p) : o.yFmt(r.p[1])}`;
+        row.append(sw, t); return row;
+      });
+      for (const mk of marks) {
+        const hit = mk.points.find((p) => Math.abs(p[0] - d0) < 4 * 864e5);
+        if (hit) { const r = document.createElement('span'); r.className = 'r'; r.textContent = mk.name + ' ' + day(hit[0]); lines.push(r); }
+      }
+      tip.replaceChildren(head, ...lines); tip.hidden = false;
+      const tw = tip.offsetWidth, px = x(d0);
+      tip.style.left = (px + 12 + tw > W ? Math.max(0, px - 12 - tw) : px + 12) + 'px';
+      tip.style.top = m.t + 'px';
+    };
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove pointerdown', show)
+      .on('pointerleave', () => { tip.hidden = true; guide.style('opacity', 0); dots.selectAll('circle').remove(); });
+  }
+
+  /* 가로 막대 묶음. groups = [{name, bars:[{label, value, color}]}], 값은 % */
+  function barGroups(el, groups, vfmt) {
+    el.replaceChildren();
+    const vals = groups.flatMap((g) => g.bars.map((b) => b.value)).filter((v) => v != null);
+    const hi = Math.max(1e-9, d3.max(vals, Math.abs) || 1);
+    for (const g of groups) {
+      const box = document.createElement('div'); box.className = 'bargroup';
+      if (g.name) { const n = document.createElement('div'); n.className = 'name'; n.textContent = g.name; box.appendChild(n); }
+      for (const b of g.bars) {
+        const row = document.createElement('div'); row.className = 'barrow';
+        const l = document.createElement('span'); l.textContent = b.label;
+        const tr = document.createElement('span'); tr.className = 'track';
+        const f = document.createElement('span'); f.className = 'fill';
+        f.style.width = (b.value == null ? 0 : Math.abs(b.value) / hi * 100) + '%'; f.style.background = b.color;
+        tr.appendChild(f);
+        const v = document.createElement('span'); v.className = 'v'; v.textContent = vfmt(b.value);
+        row.append(l, tr, v); box.appendChild(row);
+      }
+      el.appendChild(box);
+    }
+  }
+
+  /* 정렬 상태 (표마다) */
+  const sort = {};
+  function sorted(table, rows, defField, defDir) {
+    const s = sort[table] || { field: defField, dir: defDir };
+    const k = s.field, m = s.dir === 'asc' ? 1 : -1;
+    return rows.slice().sort((a, b) => {
+      const va = a[k], vb = b[k];
+      if (va == null) return 1; if (vb == null) return -1;
+      return (va > vb ? 1 : va < vb ? -1 : 0) * m;
+    });
+  }
+  function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
+  function toneCls(v) { return v == null ? '' : v > 0 ? 'good' : v < 0 ? 'bad' : ''; }
+
+  function openTab(id) {
+    const secs = document.querySelectorAll('.bx section.tab');
+    let found = false;
+    secs.forEach((s) => { if (s.id === id) found = true; });
+    if (!found) id = 'overview';
+    secs.forEach((s) => { s.hidden = s.id !== id; });
+    document.querySelectorAll('.bx .tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    if (window.dash && dash.setLink) dash.setLink(id);
+  }
+
+  return { fmt, parse, day, sidOf, curOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
+})();
+</script>
+
+<div class="bx" data-read lang="ko">
+  <header id="top" class="stack-sm">
+    <h1>미국 지수 시장 통계</h1>
+    <p class="muted">나스닥 100과 S&amp;P 500 지수 가격(배당 미포함, 야후 파이낸스)으로 계산했습니다. 두 지수를 같은 기간으로 맞추려고 나스닥 100 데이터가 시작하는 1985년 10월부터 봤습니다. 끝나지 않은 2026년과 11월은 평균에서 뺐습니다.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="분석 선택">
+    <button type="button" role="tab" data-tab="parity" aria-selected="true">홀수·짝수 해</button>
+    <button type="button" role="tab" data-tab="months" aria-selected="false">월별</button>
+    <button type="button" role="tab" data-tab="elections" aria-selected="false">선거</button>
+  </nav>
+
+  <!-- 1. 홀수·짝수 해 -->
+  <section id="parity" class="tab" role="tabpanel">
+    <div class="stack-sm">
+      <h2>홀수 해와 짝수 해의 연 수익률</h2>
+      <p class="lead">1986~2025년(홀수 해 20번, 짝수 해 20번) 동안 나스닥 100은 홀수 해 평균 <b class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</b>, 짝수 해 평균 <b class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</b>였습니다.
+        S&amp;P 500은 홀수 해 <b class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</b>, 짝수 해 <b class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</b>입니다.
+        이 차이가 우연히 나올 확률은 나스닥 100 <b class="num" data-draw="st-num" data-fmt="pv" data-source="parity" data-field="p_value" data-where="index=나스닥 100&amp;group=홀수 해">—</b>, S&amp;P 500 <b class="num" data-draw="st-num" data-fmt="pv" data-source="parity" data-field="p_value" data-where="index=S%26P 500&amp;group=홀수 해">—</b>로 낮은 편입니다.</p>
+    </div>
+
+    <div class="cards four">
+      <div class="card" id="c-ndx-odd"><span class="tname"><span class="sw s0"></span>나스닥 100 · 홀수 해</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="st-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span> · 중앙값 <span class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=나스닥 100&amp;group=홀수 해">—</span></span></div>
+      <div class="card" id="c-ndx-even"><span class="tname"><span class="sw s0"></span>나스닥 100 · 짝수 해</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="st-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span> · 중앙값 <span class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=나스닥 100&amp;group=짝수 해">—</span></span></div>
+      <div class="card" id="c-spx-odd"><span class="tname"><span class="sw s1"></span>S&amp;P 500 · 홀수 해</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="st-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span> · 중앙값 <span class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=S%26P 500&amp;group=홀수 해">—</span></span></div>
+      <div class="card" id="c-spx-even"><span class="tname"><span class="sw s1"></span>S&amp;P 500 · 짝수 해</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="parity" data-field="mean_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span><span class="lab">상승한 해 <span class="num" data-draw="st-num" data-fmt="pct0" data-source="parity" data-field="win_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span> · 중앙값 <span class="num" data-draw="st-num" data-fmt="pct" data-source="parity" data-field="median_pct" data-where="index=S%26P 500&amp;group=짝수 해">—</span></span></div>
+    </div>
+
+    <section id="parity-years" class="stack-md">
+      <h3>해마다의 수익률</h3>
+      <p class="muted">진한 막대가 홀수 해, 옅은 막대가 짝수 해입니다. 2026년은 지금까지의 값입니다.</p>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="chart short" data-draw="yr-cols" data-index="나스닥 100" data-c="0" data-source="annual"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="chart short" data-draw="yr-cols" data-index="S&amp;P 500" data-c="1" data-source="annual"></div></div>
+      </div>
+    </section>
+
+    <section id="parity-cycle" class="stack-md">
+      <h3>대통령 임기 4년 주기로 나눠 보면</h3>
+      <p class="muted">홀수 해는 대선 다음 해와 대선 전 해, 짝수 해는 중간선거 해와 대선 해입니다. 막대는 평균 연 수익률입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="bars" data-draw="cycle-bars" data-source="parity"></div>
+    </section>
+
+    <section id="parity-table" class="stack-md">
+      <h3>묶음별 요약</h3>
+      <p class="muted">우연일 확률은 해를 무작위로 섞어 2만 번 다시 나눴을 때 이만한 차이가 나온 비율입니다(4년 주기는 그 해와 나머지 해를 비교). 5% 아래면 우연으로 보기 어렵다고 흔히 봅니다.</p>
+      <div class="tablewrap">
+        <table data-source="parity" data-row-key="index,kind,group" data-sort-table="parity">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="group">묶음</th><th data-field="n">해 수</th><th data-field="mean_pct">평균</th>
+            <th data-field="median_pct">중앙값</th><th data-field="cagr_pct">연복리</th><th data-field="win_pct">상승한 해</th>
+            <th data-field="best_pct">최고</th><th data-field="worst_pct">최저</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details id="parity-all">
+      <summary>연도별 수익률 전체</summary>
+      <div class="tablewrap" style="margin-top:var(--cds-gap-md)">
+        <table data-source="annual" data-row-key="index,year" data-sort-table="annual">
+          <thead><tr><th data-field="year">연도</th><th data-field="index">지수</th><th data-field="ret_pct">연 수익률</th><th data-field="parity">홀짝</th><th data-field="cycle">4년 주기</th></tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 2. 월별 -->
+  <section id="months" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>월별 평균 수익률</h2>
+      <p class="lead">1985년 11월~2026년 10월(달마다 41번) 기준입니다. 여름(6~8월) 월평균은 나스닥 100 <b class="num" data-draw="st-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=나스닥 100&amp;group=여름 (6~8월)">—</b>, S&amp;P 500 <b class="num" data-draw="st-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=S%26P 500&amp;group=여름 (6~8월)">—</b>이고,
+        겨울(12~2월)은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=나스닥 100&amp;group=겨울 (12~2월)">—</b>, <b class="num" data-draw="st-num" data-fmt="pct" data-source="season" data-field="mean_pct" data-where="index=S%26P 500&amp;group=겨울 (12~2월)">—</b>입니다.
+        가장 약한 달은 두 지수 모두 9월(<b class="num" data-draw="st-num" data-fmt="pct" data-source="month_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;month=9">—</b>, <b class="num" data-draw="st-num" data-fmt="pct" data-source="month_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;month=9">—</b>)입니다.</p>
+    </div>
+
+    <section id="months-chart" class="stack-md">
+      <h3>달마다 평균 수익률</h3>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="chart short" data-draw="month-cols" data-field="mean_pct" data-source="month_summary"></div>
+    </section>
+
+    <section id="months-win" class="stack-md">
+      <h3>달마다 오른 비율</h3>
+      <p class="muted">41번 중 그달에 지수가 오른 비율입니다. 50%가 반반입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>나스닥 100</li><li><span class="sw s1"></span>S&amp;P 500</li></ul>
+      <div class="chart short" data-draw="month-cols" data-field="win_pct" data-source="month_summary"></div>
+    </section>
+
+    <section id="months-season" class="stack-md">
+      <h3>계절과 반년으로 묶으면</h3>
+      <p class="muted">계절은 그 석 달의 월평균이고, 반년은 해마다 5~10월과 11~4월 여섯 달을 이어 계산한 수익률입니다. 우연일 확률은 여름 대 겨울, 5~10월 대 11~4월을 비교한 값입니다.</p>
+      <div class="tablewrap">
+        <table data-source="season" data-row-key="index,group" data-sort-table="season">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="group">묶음</th><th data-field="n">표본 수</th><th data-field="mean_pct">평균</th>
+            <th data-field="median_pct">중앙값</th><th data-field="win_pct">오른 비율</th><th data-field="worst_pct">최저</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="months-table" class="stack-md">
+      <h3>달마다 자세히</h3>
+      <p class="muted">평균 대비는 모든 달 평균과의 차이(%p)입니다. 우연일 확률은 그달과 나머지 달을 비교한 값입니다.</p>
+      <div class="tablewrap">
+        <table data-source="month_summary" data-row-key="index,month" data-sort-table="month_summary">
+          <thead><tr>
+            <th data-field="month">월</th><th data-field="index">지수</th><th data-field="mean_pct">평균</th><th data-field="median_pct">중앙값</th>
+            <th data-field="win_pct">오른 비율</th><th data-field="std_pct">표준편차</th><th data-field="best_pct">최고</th><th data-field="worst_pct">최저</th>
+            <th data-field="diff_pp">평균 대비(%p)</th><th data-field="p_value">우연일 확률</th>
+          </tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <!-- 3. 선거 -->
+  <section id="elections" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>선거 전후 주가</h2>
+      <p class="lead">1986~2024년 선거 20번(대통령선거 10번, 중간선거 10번) 기준으로, 선거 후 1년 수익률 평균은 나스닥 100 <b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=전체 선거&amp;window=post12m">—</b>, S&amp;P 500 <b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=전체 선거&amp;window=post12m">—</b>입니다.
+        아무 날이나 기준으로 잡은 1년 평균(<b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="base_mean_pct" data-where="index=나스닥 100&amp;type=전체 선거&amp;window=post12m">—</b>, <b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="base_mean_pct" data-where="index=S%26P 500&amp;type=전체 선거&amp;window=post12m">—</b>)보다 높고, 특히 중간선거 뒤 1년은 두 지수 모두 10번 중 10번 올랐고, 평균은 나스닥 100 <b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=중간선거&amp;window=post12m">—</b>, S&amp;P 500 <b class="num" data-draw="st-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=중간선거&amp;window=post12m">—</b>입니다.</p>
+    </div>
+
+    <section id="elections-path" class="stack-md">
+      <h3>선거일을 100으로 놓은 평균 추이</h3>
+      <p class="muted">선거 석 달 전부터 1년 뒤까지, 선거일 종가를 100으로 놓고 같은 종류의 선거를 평균했습니다. 가로축은 선거일 기준 거래일 수입니다(약 21일 = 1개월). 1년 뒤까지 데이터가 있는 선거만 넣었습니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>대통령선거</li><li><span class="sw s1"></span>중간선거</li></ul>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="chart short" data-draw="el-path" data-index="나스닥 100" data-source="election_path"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="chart short" data-draw="el-path" data-index="S&amp;P 500" data-source="election_path"></div></div>
+      </div>
+    </section>
+
+    <section id="elections-bars" class="stack-md">
+      <h3>기간별 평균 수익률: 선거 vs 평소</h3>
+      <p class="muted">"선거 전 3개월"은 석 달 전부터 선거일까지, 나머지는 선거일부터 그 기간 뒤까지의 수익률입니다. 평소는 아무 주나 기준으로 잡은 같은 길이의 평균입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>대통령선거</li><li><span class="sw s1"></span>중간선거</li><li><span class="sw muted"></span>평소</li></ul>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">나스닥 100</h3><div class="bars" data-draw="el-bars" data-index="나스닥 100" data-source="election_summary"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500</h3><div class="bars" data-draw="el-bars" data-index="S&amp;P 500" data-source="election_summary"></div></div>
+      </div>
+    </section>
+
+    <section id="elections-summary" class="stack-md">
+      <h3>요약</h3>
+      <div class="tablewrap">
+        <table data-source="election_summary" data-row-key="index,type,window" data-sort-table="election_summary">
+          <thead><tr>
+            <th data-field="index">지수</th><th data-field="type">선거</th><th data-field="window_label">기간</th><th data-field="n">횟수</th>
+            <th data-field="mean_pct">평균</th><th data-field="median_pct">중앙값</th><th data-field="win_pct">오른 비율</th>
+            <th data-field="worst_pct">최저</th><th data-field="base_mean_pct">평소 평균</th><th data-field="base_win_pct">평소 오른 비율</th>
+          </tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="elections-list" class="stack-md">
+      <h3>선거마다</h3>
+      <p class="muted">2026년 중간선거(11월 3일)는 아직 선거 후 기간이 지나지 않아 비어 있습니다.</p>
+      <div class="tablewrap">
+        <table data-source="elections" data-row-key="index,year" data-sort-table="elections">
+          <thead><tr>
+            <th data-field="date">선거일</th><th data-field="type">선거</th><th data-field="index">지수</th>
+            <th data-field="pre3m_pct">선거 전 3개월</th><th data-field="post3m_pct">후 3개월</th><th data-field="post6m_pct">후 6개월</th><th data-field="post12m_pct">후 1년</th>
+          </tr></thead>
+          <tbody data-draw="tbl"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <details id="notes">
+    <summary>계산 방식과 주의할 점</summary>
+    <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+      <li>지수: 나스닥 100(^NDX), S&amp;P 500(^GSPC)의 종가. 배당은 들어 있지 않아 실제 투자 수익률보다 1~2%p 낮습니다.</li>
+      <li>기간: 두 지수 공통 기간인 1985-10-01부터. 연 수익률은 1986~2025년, 월 수익률은 1985년 11월~2026년 10월입니다. 수익률은 전년(전월) 마지막 종가 대비 그해(그달) 마지막 종가입니다.</li>
+      <li>선거일은 11월 첫 월요일 다음 화요일입니다. 선거일 종가를 기준으로, N개월 전·후의 같은 날짜(휴장이면 그 전 거래일) 종가와 비교했습니다.</li>
+      <li>"우연일 확률"(순열검정)은 해나 달의 묶음을 무작위로 바꿔 2만 번 계산했을 때 실제만큼 큰 차이가 나온 비율입니다. 낮을수록 우연으로 보기 어렵지만, 여러 묶음을 동시에 비교하면 그중 하나쯤은 우연히 낮게 나올 수 있습니다.</li>
+      <li>홀수·짝수 해와 선거는 서로 겹칩니다. 중간선거 뒤 1년이 대부분 홀수 해(대선 전 해)여서 같은 현상을 다른 각도에서 본 것입니다.</li>
+      <li>표본이 작습니다(홀짝 각 20년, 선거 종류별 10번). 2000년 닷컴 붕괴, 2008년 금융위기 같은 한두 해가 평균을 크게 움직입니다.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+/* 탭, 정렬, 범례 색 (듣기와 class/style/hidden/aria 만 설정) */
+(function () {
+  document.querySelectorAll('.bx .tabs button').forEach((b) => b.addEventListener('click', () => BX.openTab(b.dataset.tab)));
+  document.querySelectorAll('.bx .sw.s0').forEach((e) => { e.style.background = BX.color(0); });
+  document.querySelectorAll('.bx .sw.s1').forEach((e) => { e.style.background = BX.color(1); });
+  document.querySelectorAll('.bx table[data-sort-table]').forEach((t) => {
+    t.querySelector('thead').addEventListener('click', (ev) => {
+      const th = ev.target.closest('th[data-field]'); if (!th) return;
+      const key = t.dataset.sortTable, f = th.dataset.field, cur = BX.sort[key];
+      BX.sort[key] = { field: f, dir: cur && cur.field === f && cur.dir === 'desc' ? 'asc' : 'desc' };
+      t.querySelectorAll('th').forEach((h) => h.setAttribute('aria-sort', h.dataset.field === f ? (BX.sort[key].dir === 'asc' ? 'ascending' : 'descending') : 'none'));
+      dash.draw('tbl');
+    });
+  });
+  const h = (location.hash || '').replace('#', '');
+  BX.openTab(['parity', 'months', 'elections'].includes(h) ? h : 'parity');
+})();
+</script>
+
+<script>
+/* 그림: 데이터가 정하는 모든 것 */
+(function () {
+  const F = Object.assign({}, BX.fmt, {
+    pv: (v) => v == null ? '—' : (v * 100 < 0.1 ? '0.1% 미만' : (v * 100).toFixed(1) + '%'),
+    pct0: (v) => v == null ? '—' : v.toFixed(0) + '%',
+  });
+  const MUTED = 'var(--cds-chart-muted)';
+  const IDX = ['나스닥 100', 'S&P 500'];
+  const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+  const parseWhere = (w) => (w || '').split('&').filter(Boolean).map((kv) => kv.split('=').map(decodeURIComponent));
+  const match = (row, conds) => conds.every(([k, v]) => String(row[k]) === v);
+  const encKey = (...a) => a.map((x) => encodeURIComponent(String(x))).join(',');
+
+  dash.draw('st-num', (el) => {
+    const r = dash.data(el.dataset.source);
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const row = r.data.find((x) => match(x, parseWhere(el.dataset.where)));
+    const v = row ? row[el.dataset.field] : null;
+    el.textContent = (F[el.dataset.fmt] || F.text)(v);
+    if (el.dataset.tone === 'sign') { el.classList.toggle('good', v > 0); el.classList.toggle('bad', v < 0); }
+  });
+
+  /* 세로 막대 (범주 x, 여러 계열). o = {cats:[{key,label}], series:[{name,color,get(cat)->v, colorOf?(cat)}], yFmt, tipFmt} */
+  function colChart(el, o) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth), H = el.classList.contains('short') ? 220 : 280;
+    const vals = o.cats.flatMap((c) => o.series.map((s) => s.get(c))).filter((v) => v != null);
+    if (!vals.length) { el.textContent = '—'; return; }
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), Math.max(0, d3.max(vals))]).nice();
+    const ticks = y.ticks(5);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('role', 'img').attr('aria-label', o.label);
+    const probe = svg.append('g').selectAll('text').data(ticks).join('text').text(o.yFmt);
+    const ml = Math.ceil(d3.max(probe.nodes(), (n) => n.getComputedTextLength()) || 30) + 10;
+    probe.remove();
+    const m = { l: ml, r: 8, t: 10, b: 24 };
+    y.range([H - m.b, m.t]);
+    const x0 = d3.scaleBand().domain(o.cats.map((c) => c.key)).range([m.l, W - m.r]).paddingInner(o.series.length > 1 ? 0.25 : 0.15);
+    const x1 = d3.scaleBand().domain(o.series.map((s) => s.name)).range([0, x0.bandwidth()]).padding(0.08);
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).tickValues(ticks).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r)).tickSizeOuter(0))
+      .call((g) => g.select('.domain').remove());
+    const labelEvery = Math.max(1, Math.ceil(o.cats.length / Math.max(1, Math.floor((W - m.l) / 34))));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x0).tickSizeOuter(0).tickFormat((k, i) => i % labelEvery ? '' : (o.cats[i].label)));
+    if (o.ref != null) svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.ref)).attr('y2', y(o.ref))
+      .style('stroke', 'var(--cds-chart-reference)');
+    for (const s of o.series) {
+      svg.append('g').selectAll('rect').data(o.cats.filter((c) => s.get(c) != null)).join('rect')
+        .attr('x', (c) => x0(c.key) + x1(s.name)).attr('width', x1.bandwidth())
+        .attr('y', (c) => y(Math.max(0, s.get(c)))).attr('height', (c) => Math.max(1, Math.abs(y(s.get(c)) - y(0))))
+        .attr('rx', 1.5).style('fill', (c) => s.colorOf ? s.colorOf(c) : s.color)
+        .style('opacity', (c) => s.opacityOf ? s.opacityOf(c) : 1);
+    }
+    const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+    const hl = svg.append('rect').style('fill', 'var(--color-fg)').style('opacity', 0).attr('y', m.t).attr('height', H - m.t - m.b);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove pointerdown', (ev) => {
+        const [mx] = d3.pointer(ev, svg.node());
+        const i = Math.max(0, Math.min(o.cats.length - 1, Math.floor((mx - m.l) / x0.step())));
+        const c = o.cats[i];
+        hl.attr('x', x0(c.key) - x0.step() * x0.paddingInner() / 2).attr('width', x0.step()).style('opacity', 0.05);
+        const head = document.createElement('span'); head.className = 'd'; head.textContent = c.tip || c.label;
+        const rows = o.series.map((s) => {
+          const row = document.createElement('span'); row.className = 'r';
+          const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = s.colorOf ? s.colorOf(c) : s.color;
+          const t = document.createElement('span'); t.textContent = `${s.name} ${(o.tipFmt || o.yFmt)(s.get(c))}`;
+          row.append(sw, t); return row;
+        });
+        tip.replaceChildren(head, ...rows); tip.hidden = false;
+        const tw = tip.offsetWidth, px = x0(c.key) + x0.bandwidth() / 2;
+        tip.style.left = (px + 12 + tw > W ? Math.max(0, px - 12 - tw) : px + 12) + 'px'; tip.style.top = m.t + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; hl.style('opacity', 0); });
+  }
+
+  // 1) 해마다 수익률 (홀수 진하게, 짝수 옅게)
+  dash.draw('yr-cols', (el) => {
+    const r = dash.data('annual');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const rows = r.data.filter((x) => x.index === el.dataset.index);
+    const by = new Map(rows.map((x) => [x.year, x]));
+    const col = BX.color(+el.dataset.c);
+    colChart(el, {
+      label: `${el.dataset.index} 연도별 수익률`, ref: 0, yFmt: (v) => v + '%', tipFmt: (v) => F.pct(v),
+      cats: rows.map((x) => ({ key: x.year, label: String(x.year).slice(2) === '00' || x.year % 10 === 0 ? String(x.year) : "'" + String(x.year).slice(2),
+                               tip: `${x.year}년 · ${x.parity} · ${x.cycle}${x.partial ? ' (진행 중)' : ''}` })),
+      series: [{ name: '연 수익률', color: col, get: (c) => by.get(c.key).ret_pct,
+                 opacityOf: (c) => by.get(c.key).year % 2 ? 1 : 0.38 }],
+    });
+  });
+
+  dash.draw('cycle-bars', (el) => {
+    const r = dash.data('parity');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const cyc = ['대선 다음 해', '중간선거 해', '대선 전 해', '대선 해'];
+    BX.barGroups(el, cyc.map((g) => ({ name: g, bars: IDX.map((ix, i) => {
+      const row = r.data.find((x) => x.kind === '4년 주기' && x.group === g && x.index === ix);
+      return { label: ix === 'S&P 500' ? 'S&P' : '나스닥', value: row ? row.mean_pct : null, color: BX.color(i) };
+    }) })), F.pct);
+  });
+
+  // 2) 월별
+  dash.draw('month-cols', (el) => {
+    const r = dash.data('month_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const f = el.dataset.field;
+    const get = (ix) => (c) => { const row = r.data.find((x) => x.index === ix && +x.month === c.key); return row ? row[f] : null; };
+    const isWin = f === 'win_pct';
+    colChart(el, {
+      label: isWin ? '달마다 오른 비율' : '달마다 평균 수익률', ref: isWin ? 50 : 0,
+      yFmt: (v) => isWin ? v + '%' : (+v.toFixed(1)) + '%', tipFmt: (v) => isWin ? v.toFixed(1) + '%' : F.pct(v),
+      cats: d3.range(1, 13).map((mo) => ({ key: mo, label: mo + '월' })),
+      series: IDX.map((ix, i) => ({ name: ix, color: BX.color(i), get: get(ix) })),
+    });
+  });
+
+  // 3) 선거
+  const OFF_TICKS = [-63, 0, 63, 126, 189, 252];
+  const offFmt = (v) => v === 0 ? '선거일' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) / 21) + '개월';
+  dash.draw('el-path', (el) => {
+    const r = dash.data('election_path');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const rows = r.data.filter((x) => x.index === el.dataset.index);
+    BX.lineChart(el, {
+      label: `${el.dataset.index} 선거 전후 평균 추이`, xLinear: true, xTicks: OFF_TICKS,
+      xFmt: (v) => Number.isInteger(v) && OFF_TICKS.includes(v) ? offFmt(v) : (v > 0 ? '+' : '') + v + '거래일',
+      refLine: 100, yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
+      series: [['대통령선거', 0], ['중간선거', 1]].map(([t, i]) => ({ name: t, color: BX.color(i),
+        points: rows.filter((x) => x.type === t).map((x) => [x.offset, x.level]) })),
+    });
+  });
+
+  dash.draw('el-bars', (el) => {
+    const r = dash.data('election_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const ix = el.dataset.index;
+    const pick = (t, w) => r.data.find((x) => x.index === ix && x.type === t && x.window === w);
+    BX.barGroups(el, ['pre3m', 'post3m', 'post6m', 'post12m'].map((w) => {
+      const p = pick('대통령선거', w), q = pick('중간선거', w);
+      return { name: p ? p.window_label : w, bars: [
+        { label: '대통령', value: p ? p.mean_pct : null, color: BX.color(0) },
+        { label: '중간', value: q ? q.mean_pct : null, color: BX.color(1) },
+        { label: '평소', value: p ? p.base_mean_pct : null, color: MUTED }] };
+    }), F.pct);
+  });
+
+  // 표: 머리글(th data-field)이 정한 열을 그대로 채운다
+  const DEF = { parity: ['mean_pct', 'desc'], annual: ['year', 'desc'], season: ['mean_pct', 'desc'], month_summary: ['month', 'asc'],
+                election_summary: [null, null], elections: ['date', 'desc'] };
+  const cell = (f, row) => {
+    const v = row[f];
+    if (f === 'p_value') return BX.td(F.pv(v), v != null && v < 0.05 ? 'good' : '');
+    if (/(_pct|_pp)$/.test(f)) return BX.td(/win_pct/.test(f) ? (v == null ? '—' : v.toFixed(1) + '%') : (f === 'std_pct' ? (v == null ? '—' : v.toFixed(2) + '%') : F.pct(v)),
+      /win_pct|std_pct/.test(f) ? '' : BX.toneCls(v));
+    if (f === 'month') return BX.td(v + '월');
+    return BX.td(v == null ? '—' : String(v));
+  };
+  dash.draw('tbl', (tb) => {
+    const t = tb.closest('table'), key = t.dataset.sortTable, src = t.dataset.source;
+    const r = dash.data(src);
+    if (r.status !== 'ok') { tb.replaceChildren(); return; }
+    const fs = [...t.querySelectorAll('th[data-field]')].map((h) => h.dataset.field);
+    const keys = t.dataset.rowKey.split(',');
+    const [df, dd] = DEF[key];
+    const rows = (BX.sort[key] || df) ? BX.sorted(key, r.data, df, dd) : r.data;
+    tb.replaceChildren(...rows.map((row) => {
+      const tr = document.createElement('tr'); tr.dataset.key = encKey(...keys.map((k) => row[k]));
+      tr.append(...fs.map((f) => cell(f, row)));
+      return tr;
+    }));
+  });
+})();
+</script>

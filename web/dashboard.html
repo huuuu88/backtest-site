@@ -184,7 +184,7 @@ window.BX = (function () {
     const W = Math.max(260, el.clientWidth), H = o.height || (el.classList.contains('short') ? 220 : 280);
     const pts = o.series.flatMap((s) => s.points).filter((p) => p[1] != null && (!o.log || p[1] > 0));
     if (!pts.length) { el.textContent = '—'; return; }
-    const x = d3.scaleUtc().domain(d3.extent(pts, (p) => p[0]));
+    const x = (o.xLinear ? d3.scaleLinear() : d3.scaleUtc()).domain(d3.extent(pts, (p) => p[0]));
     let yd = o.yDomain || d3.extent(pts, (p) => p[1]);
     if (o.log) yd = [yd[0] * 0.9, yd[1] * 1.1];
     const y = (o.log ? d3.scaleLog() : d3.scaleLinear()).domain(yd);
@@ -209,7 +209,9 @@ window.BX = (function () {
       .call(d3.axisLeft(y).tickValues(ticks).tickFormat(o.yFmt).tickSize(-(W - m.l - m.r)).tickSizeOuter(0))
       .call((g) => g.select('.domain').remove());
     svg.append('g').attr('transform', `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 80))).tickSizeOuter(0));
+      .call((() => { const ax = d3.axisBottom(x).tickSizeOuter(0);
+        if (o.xTicks) ax.tickValues(o.xTicks); else ax.ticks(Math.max(2, Math.floor((W - m.l) / 80)));
+        if (o.xFmt) ax.tickFormat(o.xFmt); return ax; })());
     if (o.refLine != null) {
       svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(o.refLine)).attr('y2', y(o.refLine))
         .style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 1);
@@ -237,11 +239,11 @@ window.BX = (function () {
       const dt = x.invert(Math.max(m.l, Math.min(W - m.r, mx)));
       const ref = o.series[0].points; const i = bis(ref, dt); const d0 = ref[i][0];
       const rows = o.series.map((s) => { const j = bis(s.points, d0); return { s, p: s.points[j] }; })
-        .filter((r) => r.p && r.p[1] != null && Math.abs(r.p[0] - d0) < 8 * 864e5);
+        .filter((r) => r.p && r.p[1] != null && Math.abs(r.p[0] - d0) < (o.xLinear ? 0.5 : 8 * 864e5));
       guide.attr('x1', x(d0)).attr('x2', x(d0)).style('opacity', 1);
       dots.selectAll('circle').data(rows).join('circle').attr('r', 4).attr('cx', (r) => x(r.p[0])).attr('cy', (r) => y(r.p[1]))
         .style('fill', (r) => r.s.color).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
-      const head = document.createElement('span'); head.className = 'd'; head.textContent = day(d0);
+      const head = document.createElement('span'); head.className = 'd'; head.textContent = o.xFmt ? o.xFmt(d0) : day(d0);
       const lines = rows.map((r) => {
         const row = document.createElement('span'); row.className = 'r';
         const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = r.s.color;
