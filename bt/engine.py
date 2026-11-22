@@ -158,6 +158,14 @@ def _summary(buys: pd.DataFrame, daily: pd.DataFrame, end_date) -> dict:
     flows = list(-buys["amount"]) + [value]
     ret_path = (daily["value"] / daily["invested"] - 1).where(daily["invested"] > 0)
     worst_date = ret_path.idxmin() if ret_path.notna().any() else None
+    nav = twr_index(daily).dropna()
+    mi = mdd_info(nav)
+    # CAGR: 수익률 지수의 연평균 성장률 (첫 매수일 시가 = 1 부터 마지막 날까지). 칼마 = CAGR / |MDD|.
+    cagr = None
+    if len(nav) > 1:
+        yrs = (nav.index[-1] - nav.index[0]).days / 365.25
+        cagr = float(nav.iloc[-1]) ** (1 / yrs) - 1 if yrs > 0 else None
+    calmar = cagr / abs(mi["mdd"]) if cagr is not None and mi["mdd"] else None
     return {
         "invested": invested,
         "value": value,
@@ -166,7 +174,8 @@ def _summary(buys: pd.DataFrame, daily: pd.DataFrame, end_date) -> dict:
         "xirr": xirr(flows_d, flows) if invested else None,
         "worst_ret": float(ret_path.min()) if worst_date is not None else None,
         "worst_date": worst_date.strftime("%Y-%m-%d") if worst_date is not None else None,
-        **mdd_info(twr_index(daily)),
+        "cagr": cagr, "calmar": calmar,
+        **mi,
     }
 
 

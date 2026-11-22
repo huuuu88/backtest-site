@@ -62,6 +62,8 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
                 "dca_ret_pct": _pct(k["dca_ret"]), "dca_xirr_pct": _pct(k["dca_xirr"]),
                 "xirr_diff_pp": None if gap is None else round(gap, 2),
                 "worst_pct": _pct(k["worst_ret"]), "worst_date": k["worst_date"],
+                "cagr_pct": _pct(k["cagr"]),
+                "calmar": None if k["calmar"] is None else round(k["calmar"], 2),
                 "mdd_pct": _pct(k["mdd"]), "mdd_peak": k["mdd_peak"], "mdd_trough": k["mdd_trough"],
                 "mdd_recovered": k["mdd_recovered"] or "아직 회복 못 함",
                 "dca_mdd_pct": _pct(k["dca_mdd"]),
@@ -124,7 +126,8 @@ def build_rows(strategies, results, ctx) -> dict[str, list[dict]]:
 
 
 NOTES = {
-    "strategies": "전략(탭×종목)별 요약. 종목마다 독립 계좌. 수익률·XIRR·MDD 는 % 단위, MDD 는 수익률 지수 기준. "
+    "strategies": "전략(탭×종목)별 요약. 종목마다 독립 계좌. 수익률·XIRR·CAGR·MDD 는 % 단위. CAGR·MDD 는 수익률 지수 기준, "
+                  "calmar = CAGR / |MDD|. "
                   "비교 기준(dca_)은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
     "yearly": "탭·연도별 신호 일수, 종목 1개당 투자금, 종목별 그해 수익률(yr_<티커>, 1/1~12/31 수익률 지수 기준, 첫 해는 첫 매수일부터), 연말 누적 수익률(ret_<티커>)과 평가액(value_<티커>).",
     "equity": "전략별 누적 투자금·평가액·배수(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(그 주의 최저값).",
