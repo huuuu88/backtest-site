@@ -6,14 +6,16 @@
         연환산 수익률은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="xirr_pct" data-where="id={{SID}}">—</b>로,
         같은 돈을 매월 나눠 샀을 때(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id={{SID}}">—</b>)보다
         <b class="num" data-draw="st-num" data-fmt="num1" data-source="strategies" data-field="xirr_gap_pp" data-where="id={{SID}}">—</b>%p
-        <span data-cmp="up">높습니다.</span><span data-cmp="down" hidden>낮습니다.</span><span data-draw="st-cmp"></span></p>
+        <span data-cmp="up">높습니다.</span><span data-cmp="down" hidden>낮습니다.</span><span data-draw="st-cmp"></span>
+        최대 낙폭(MDD)은 <b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id={{SID}}">—</b>로, 월 적립(<b class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_mdd_pct" data-where="id={{SID}}">—</b>)과 비교됩니다.</p>
     </div>
 
     <div class="cards">
       <div class="card"><span class="lab">총 투자금</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="invested" data-where="id={{SID}}">—</span><span class="lab">매수 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_buys" data-where="id={{SID}}">—</span>건 · 신호 <span class="num" data-draw="st-num" data-fmt="int" data-source="strategies" data-field="n_signals" data-where="id={{SID}}">—</span>일</span></div>
       <div class="card"><span class="lab">현재 평가액</span><span class="big num" data-draw="st-num" data-fmt="usd" data-source="strategies" data-field="value" data-where="id={{SID}}">—</span><span class="lab">투자금의 <span class="num" data-draw="st-num" data-fmt="mult" data-source="strategies" data-field="mult" data-where="id={{SID}}">—</span>배</span></div>
       <div class="card"><span class="lab">연환산 수익률 (XIRR)</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="xirr_pct" data-where="id={{SID}}">—</span><span class="lab">월 적립은 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_xirr_pct" data-where="id={{SID}}">—</span></span></div>
-      <div class="card"><span class="lab">가장 나빴던 순간</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="worst_pct" data-where="id={{SID}}">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="worst_date" data-where="id={{SID}}">—</span> 평가 수익률</span></div>
+      <div class="card"><span class="lab">최대 낙폭 (MDD)</span><span class="big num bad" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="mdd_pct" data-where="id={{SID}}">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="mdd_peak" data-where="id={{SID}}">—</span> 고점 → <span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="mdd_trough" data-where="id={{SID}}">—</span> 저점 · 회복 <span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="mdd_recovered" data-where="id={{SID}}">—</span> · 월 적립 <span class="num" data-draw="st-num" data-fmt="pct" data-source="strategies" data-field="dca_mdd_pct" data-where="id={{SID}}">—</span></span></div>
+      <div class="card"><span class="lab">가장 나빴던 평가 수익률</span><span class="big num" data-draw="st-num" data-fmt="pct" data-tone="sign" data-source="strategies" data-field="worst_pct" data-where="id={{SID}}">—</span><span class="lab"><span class="num" data-draw="st-num" data-fmt="text" data-source="strategies" data-field="worst_date" data-where="id={{SID}}">—</span> 평가 수익률</span></div>
     </div>
 
     <section id="{{SID}}-mult" class="stack-md">
@@ -21,6 +23,13 @@
       <p class="muted">그 시점까지 넣은 돈 대비 평가액입니다. 1배 아래면 손실입니다. 주황 선은 같은 총액을 매월 첫 거래일에 나눠 산 경우입니다.</p>
       <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
       <div class="chart" data-draw="st-mult" data-source="equity"></div>
+    </section>
+
+    <section id="{{SID}}-dd" class="stack-md">
+      <h3>고점 대비 하락폭 (MDD)</h3>
+      <p class="muted">중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 만든 수익률 지수가 그때까지의 고점에서 얼마나 떨어져 있었는지입니다. 가장 깊은 곳이 MDD입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>신호 매수</li><li><span class="sw s1"></span>매월 나눠 매수</li></ul>
+      <div class="chart short" data-draw="st-dd" data-source="equity"></div>
     </section>
 
     <section id="{{SID}}-money" class="stack-md">
@@ -49,7 +58,8 @@
           <thead><tr>
             <th data-field="ticker">종목</th><th data-field="n_buys">매수</th><th data-field="invested">투자금</th>
             <th data-field="value">평가액</th><th data-field="ret_pct">누적 수익률</th><th data-field="xirr_pct">연환산</th>
-            <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="worst_pct">최악 평가수익률</th>
+            <th data-field="dca_xirr_pct">월 적립 연환산</th><th data-field="mdd_pct">MDD</th><th data-field="dca_mdd_pct">월 적립 MDD</th>
+            <th data-field="worst_pct">최악 평가수익률</th>
             <th data-field="avg_cost">평균 단가(원)</th><th data-field="last_price">현재가(원)</th>
           </tr></thead>
           <tbody data-draw="st-tktable"></tbody>

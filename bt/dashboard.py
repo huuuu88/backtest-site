@@ -59,6 +59,10 @@ def build_rows(results: list[dict], ctx) -> dict[str, list[dict]]:
             "xirr_diff_pp": None if gap is None else round(gap, 2),
             "xirr_gap_pp": None if gap is None else round(abs(gap), 2),
             "worst_pct": _pct(k["worst_ret"]), "worst_date": k["worst_date"],
+            "mdd_pct": _pct(k["mdd"]), "mdd_peak": k["mdd_peak"], "mdd_trough": k["mdd_trough"],
+            "mdd_recovered": k["mdd_recovered"] or "아직 회복 못 함",
+            "dca_mdd_pct": _pct(k["dca_mdd"]),
+            "mdd_diff_pp": None if k["mdd"] is None or k["dca_mdd"] is None else round((k["mdd"] - k["dca_mdd"]) * 100, 2),
             "pending": ", ".join(r["pending"]) if r["pending"] else "없음",
         })
         for p in r["per_ticker"]:
@@ -69,6 +73,7 @@ def build_rows(results: list[dict], ctx) -> dict[str, list[dict]]:
                 "last_price": round(p["last_price"], 2), "value": round(p["value"]),
                 "ret_pct": _pct(p["ret"]), "xirr_pct": _pct(p["xirr"]),
                 "worst_pct": _pct(p["worst_ret"]), "worst_date": p["worst_date"],
+                "mdd_pct": _pct(p["mdd"]), "dca_mdd_pct": _pct(p["dca_mdd"]),
                 "dca_ret_pct": _pct(p["dca_ret"]), "dca_xirr_pct": _pct(p["dca_xirr"]),
             })
         S = r["series"]
@@ -84,13 +89,19 @@ def build_rows(results: list[dict], ctx) -> dict[str, list[dict]]:
                 "value_end": round(y["value_end"]), "ret_pct": _pct(y["ret_cum"]),
                 "dca_ret_pct": _pct(dv / di - 1) if di else None,
             })
-        for i in _weekly_index(dates):
+        wk = pd.Series(range(len(dates)), index=pd.to_datetime(dates)).groupby(pd.to_datetime(dates).to_period("W-FRI"))
+        wmin = lambda arr, ii: min((arr[j] for j in ii if arr[j] is not None), default=None)
+        for _, grp in wk:
+            ii = list(grp.values)
+            i = ii[-1]
             inv, val, di, dv = S["invested"][i], S["value"][i], S["dca_invested"][i], S["dca_value"][i]
+            dd, ddd = wmin(S["dd"], ii), wmin(S["dca_dd"], ii)
             equity.append({
                 "strategy": sid, "date": dates[i], "invested": round(inv), "value": round(val),
                 "mult": round(val / inv, 4) if inv else None,
                 "dca_invested": round(di), "dca_value": round(dv),
                 "dca_mult": round(dv / di, 4) if di else None,
+                "dd_pct": _pct(dd), "dca_dd_pct": _pct(ddd),
             })
         by_sig: dict[str, dict] = {}
         for t in r["trades"]:
@@ -112,7 +123,7 @@ NOTES = {
     "strategies": "전략별 요약. 수익률·XIRR 은 % 단위. 비교 기준은 같은 총액을 매월 첫 거래일 시가에 나눠 산 경우.",
     "tickers": "전략·종목별 요약.",
     "yearly": "전략·연도별 신호 일수, 투자금, 연말 평가액과 누적 수익률.",
-    "equity": "전략별 누적 투자금과 평가액, 매주 마지막 거래일 기준.",
+    "equity": "전략별 누적 투자금과 평가액(매주 마지막 거래일), 수익률 지수의 고점 대비 하락폭(dd_pct, 그 주의 최저값).",
     "trades": "신호일별 매수 내역. 신호 다음 거래일 시가에 체결. px_<티커> 는 원화로 환산한 체결가.",
     "fear_greed": "CNN 공포탐욕지수 일별 값. whit3rabbit/fear-greed-data 의 fear-greed.csv + CNN 최신값 보충.",
 }
