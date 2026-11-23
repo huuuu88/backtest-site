@@ -161,8 +161,23 @@ def analyze(closes: dict[str, pd.Series], mcaps: dict[str, pd.Series], spx: pd.S
 
     # 1위를 한 번이라도 한 회사들의 주간 시가총액 (그림용)
     tops = sorted({e["new"] for e in events} | {e["old"] for e in events})
-    wk = caps[tops].resample("W-FRI").last()
+    di = caps.index.to_series()
+    wk = caps.loc[di.groupby(caps.index.to_period("W-FRI")).transform("max") == di, tops]  # 주마다 마지막 거래일
     cap_rows = [{"date": d.strftime("%Y-%m-%d"), "company": name(t), "ticker": t, "cap_b": _r(v / 1e9, 1),
                  "leader": bool(leader.asof(d) == t)}
                 for d, r in wk.iterrows() for t, v in r.items() if pd.notna(v)]
-    return {"top_events": ev_rows, "top_summary": ret_rows, "top_path": path, "top_caps": cap_rows}
+    # 지금 1위 (아직 20거래일을 못 채운 새 1위면 "확정 대기")
+    cur = leader.iloc[-1]
+    run = 0
+    for v in leader.values[::-1]:
+        if v != cur:
+            break
+        run += 1
+    confirmed_now = events[-1]["new"] if events else None
+    now = [{"date": leader.index[-1].strftime("%Y-%m-%d"), "leader": name(cur), "ticker": cur,
+            "since": leader.index[-run].strftime("%Y-%m-%d"), "days": run,
+            "confirmed_leader": name(confirmed_now) if confirmed_now else None,
+            "pending": bool(cur != confirmed_now), "days_left": max(0, CONFIRM_DAYS - run) if cur != confirmed_now else 0,
+            "cap_b": _r(caps[cur].iloc[-1] / 1e9, 1),
+            "second": name(caps.iloc[-1].drop(cur).idxmax()), "second_cap_b": _r(caps.iloc[-1].drop(cur).max() / 1e9, 1)}]
+    return {"top_events": ev_rows, "top_summary": ret_rows, "top_path": path, "top_caps": cap_rows, "top_now": now}

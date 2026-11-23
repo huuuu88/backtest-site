@@ -167,6 +167,14 @@
     if (r.status !== 'ok') { fail(el, r.status); return; }
     el.textContent = r.data.length;
   });
+  dash.draw('tc-now', (el) => {
+    const r = dash.data('top_now');
+    if (r.status !== 'ok' || !r.data.length) { fail(el, r.status); return; }
+    const n = r.data[0], cap = (v) => '$' + (v / 1000).toFixed(2) + 'T';
+    el.textContent = n.pending
+      ? `지금(${n.date}) 1위는 ${n.leader}(${cap(n.cap_b)})입니다. ${n.since}부터 ${n.days}거래일째라 아직 교체로 확정되지 않았습니다(${n.days_left}거래일 더 지키면 확정). ` + (n.second === n.confirmed_leader ? `직전 1위 ${n.confirmed_leader}는 지금 2위(${cap(n.second_cap_b)})입니다.` : `직전 1위는 ${n.confirmed_leader}, 지금 2위는 ${n.second}(${cap(n.second_cap_b)})입니다.`)
+      : `지금(${n.date}) 1위는 ${n.leader}(${cap(n.cap_b)})이고, ${n.since}부터 ${n.days}거래일째입니다. 2위는 ${n.second}(${cap(n.second_cap_b)})입니다.`;
+  });
   dash.draw('tc-path', (el) => {
     const r = dash.data('top_path');
     if (r.status !== 'ok') { fail(el, r.status); return; }

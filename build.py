@@ -34,6 +34,7 @@ MARKET_NOTES = {
                   "<역할>_<기간>_pct 는 주가 수익률(%, 배당 미포함), _ex_pp 는 같은 기간 S&P 500 대비 초과(%p). post* 는 date, conf* 는 confirm_date 기준.",
     "top_summary": "역할(새 1위 / 밀려난 1위) × 기간별 평균. ex_* 는 S&P 500 대비 초과(%p), beat_pct 는 S&P 500보다 더 오른 교체의 비율.",
     "top_path": "교체일 종가 = 100 으로 놓은 거래일별 평균 주가(level)와 S&P 500 대비(rel, 주가÷지수×100), -63 ~ +252 거래일.",
+    "top_now": "가장 최근 거래일의 1위와 그 연속 일수. pending=true 면 아직 20거래일을 못 채워 교체로 확정되지 않은 상태.",
     "top_caps": "1위를 해 본 회사들의 주간 시가총액(십억 달러). companiesmarketcap.com 기록을 종가로 이어 붙인 일별 값의 주말 값.",
 }
 
