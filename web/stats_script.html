@@ -4,6 +4,7 @@
   const F = Object.assign({}, BX.fmt, {
     pv: (v) => v == null ? '—' : (v * 100 < 0.1 ? '0.1% 미만' : (v * 100).toFixed(1) + '%'),
     pct0: (v) => v == null ? '—' : v.toFixed(0) + '%',
+    pp: (v) => v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1) + '%p',
   });
   const MUTED = 'var(--cds-chart-muted)';
   const IDX = ['나스닥 100', 'S&P 500'];
@@ -159,14 +160,67 @@
     }), F.pct);
   });
 
+  // 4) 시가총액 1위 교체
+  const ROLES = [['새 1위', 0], ['밀려난 1위', 1]];
+  dash.draw('tc-count', (el) => {
+    const r = dash.data('top_events');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    el.textContent = r.data.length;
+  });
+  dash.draw('tc-path', (el) => {
+    const r = dash.data('top_path');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const f = el.dataset.field;
+    BX.lineChart(el, {
+      label: f === 'rel' ? '교체 전후 S&P 500 대비 평균 추이' : '교체 전후 평균 주가 추이', xLinear: true, xTicks: OFF_TICKS,
+      xFmt: (v) => v === 0 ? '교체일' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) / 21) + '개월',
+      refLine: 100, yFmt: (v) => String(v), tipFmt: (v) => v.toFixed(1),
+      series: ROLES.map(([role, i]) => ({ name: role, color: BX.color(i),
+        points: r.data.filter((x) => x.role === role).map((x) => [x.offset, x[f]]) })),
+    });
+  });
+  dash.draw('tc-bars', (el) => {
+    const r = dash.data('top_summary');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    const wins = [...new Set(r.data.map((x) => x.window))];
+    BX.barGroups(el, wins.map((w) => {
+      const a = r.data.find((x) => x.window === w && x.role === '새 1위'), b = r.data.find((x) => x.window === w && x.role === '밀려난 1위');
+      return { name: a ? a.window_label : w, bars: [
+        { label: '새 1위', value: a ? a.ex_mean_pp : null, color: BX.color(0) },
+        { label: '밀려난', value: b ? b.ex_mean_pp : null, color: BX.color(1) }] };
+    }), F.pp);
+  });
+  const capCos = (rows) => { const seen = []; for (const x of rows) if (!seen.includes(x.company)) seen.push(x.company); return seen; };
+  dash.draw('tc-caps-legend', (el) => {
+    const r = dash.data('top_caps');
+    if (r.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren(...capCos(r.data).map((c, i) => {
+      const li = document.createElement('li'); const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = BX.color(i);
+      li.append(sw, document.createTextNode(c)); return li;
+    }));
+  });
+  dash.draw('tc-caps', (el) => {
+    const r = dash.data('top_caps');
+    if (r.status !== 'ok') { fail(el, r.status); return; }
+    BX.lineChart(el, {
+      label: '1위를 해 본 회사들의 주간 시가총액', log: true,
+      yFmt: (v) => v >= 1000 ? '$' + (+(v / 1000).toPrecision(3)) + 'T' : '$' + Math.round(v) + 'B',
+      tipFmt: (v) => v >= 1000 ? '$' + (v / 1000).toFixed(2) + 'T' : '$' + Math.round(v) + 'B',
+      series: capCos(r.data).map((c, i) => ({ name: c, color: BX.color(i),
+        points: r.data.filter((x) => x.company === c).map((x) => [BX.parse(x.date), x.cap_b]) })),
+    });
+  });
+
   // 표: 머리글(th data-field)이 정한 열을 그대로 채운다
   const DEF = { parity: ['mean_pct', 'desc'], annual: ['year', 'desc'], season: ['mean_pct', 'desc'], month_summary: ['month', 'asc'],
-                election_summary: [null, null], elections: ['date', 'desc'] };
+                election_summary: [null, null], elections: ['date', 'desc'],
+                top_summary: [null, null], top_events: ['date', 'desc'] };
   const cell = (f, row) => {
     const v = row[f];
     if (f === 'p_value') return BX.td(F.pv(v), v != null && v < 0.05 ? 'good' : '');
-    if (/(_pct|_pp)$/.test(f)) return BX.td(/win_pct/.test(f) ? (v == null ? '—' : v.toFixed(1) + '%') : (f === 'std_pct' ? (v == null ? '—' : v.toFixed(2) + '%') : F.pct(v)),
-      /win_pct|std_pct/.test(f) ? '' : BX.toneCls(v));
+    if (/(_pct|_pp)$/.test(f)) return BX.td(/win_pct|beat_pct/.test(f) ? (v == null ? '—' : v.toFixed(1) + '%') : (f === 'std_pct' ? (v == null ? '—' : v.toFixed(2) + '%') : /_pp$/.test(f) ? F.pp(v) : F.pct(v)),
+      /win_pct|std_pct|beat_pct/.test(f) ? '' : BX.toneCls(v));
+    if (/_b$/.test(f)) return BX.td(v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
     if (f === 'month') return BX.td(v + '월');
     return BX.td(v == null ? '—' : String(v));
   };

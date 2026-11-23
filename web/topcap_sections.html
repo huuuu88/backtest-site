@@ -1,0 +1,86 @@
+  <!-- 4. 시가총액 1위 교체 -->
+  <section id="topcap" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>시가총액 1위가 바뀐 뒤 주가</h2>
+      <p class="lead">1996년 이후 미국 시가총액 1위는 <b class="num" data-draw="tc-count">—</b>번 바뀌었습니다(20거래일 연속 지킨 경우만).
+        새 1위는 바뀐 뒤 1개월 동안 S&amp;P 500보다 평균 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=post1m">—</b> 더 올랐고,
+        밀려난 1위는 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=post1m">—</b>였습니다.
+        1년 뒤에는 새 1위 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=post12m">—</b>, 밀려난 1위 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=post12m">—</b>로 차이가 거의 사라집니다.
+        교체가 확정되는 20거래일째(실제로 알 수 있는 날)부터 1년은 새 1위 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=conf12m">—</b>, 밀려난 1위 <b class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=conf12m">—</b>입니다.</p>
+    </div>
+
+    <div class="cards four">
+      <div class="card"><span class="tname"><span class="sw s0"></span>새 1위 · 1개월 뒤</span><span class="lab">S&amp;P 500 대비</span><span class="big num" data-draw="mk-num" data-fmt="pp" data-tone="sign" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=post1m">—</span><span class="lab">S&amp;P를 이긴 비율 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="top_summary" data-field="beat_pct" data-where="role=새 1위&amp;window=post1m">—</span> · 주가 평균 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="top_summary" data-field="mean_pct" data-where="role=새 1위&amp;window=post1m">—</span></span></div>
+      <div class="card"><span class="tname"><span class="sw s0"></span>새 1위 · 1년 뒤</span><span class="lab">S&amp;P 500 대비</span><span class="big num" data-draw="mk-num" data-fmt="pp" data-tone="sign" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=post12m">—</span><span class="lab">S&amp;P를 이긴 비율 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="top_summary" data-field="beat_pct" data-where="role=새 1위&amp;window=post12m">—</span> · 주가 평균 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="top_summary" data-field="mean_pct" data-where="role=새 1위&amp;window=post12m">—</span></span></div>
+      <div class="card"><span class="tname"><span class="sw s1"></span>밀려난 1위 · 1개월 뒤</span><span class="lab">S&amp;P 500 대비</span><span class="big num" data-draw="mk-num" data-fmt="pp" data-tone="sign" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=post1m">—</span><span class="lab">S&amp;P를 이긴 비율 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="top_summary" data-field="beat_pct" data-where="role=밀려난 1위&amp;window=post1m">—</span> · 주가 평균 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="top_summary" data-field="mean_pct" data-where="role=밀려난 1위&amp;window=post1m">—</span></span></div>
+      <div class="card"><span class="tname"><span class="sw s1"></span>밀려난 1위 · 1년 뒤</span><span class="lab">S&amp;P 500 대비</span><span class="big num" data-draw="mk-num" data-fmt="pp" data-tone="sign" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=post12m">—</span><span class="lab">S&amp;P를 이긴 비율 <span class="num" data-draw="mk-num" data-fmt="pct0" data-source="top_summary" data-field="beat_pct" data-where="role=밀려난 1위&amp;window=post12m">—</span> · 주가 평균 <span class="num" data-draw="mk-num" data-fmt="pct" data-source="top_summary" data-field="mean_pct" data-where="role=밀려난 1위&amp;window=post12m">—</span></span></div>
+    </div>
+
+    <section id="topcap-path" class="stack-md">
+      <h3>교체일을 100으로 놓은 평균 추이</h3>
+      <p class="muted">교체 석 달 전부터 1년 뒤까지, 교체일 종가를 100으로 놓고 평균했습니다. 왼쪽은 주가, 오른쪽은 S&amp;P 500으로 나눈 값(100보다 위면 지수보다 잘한 것)입니다. 가로축은 교체일 기준 거래일 수(약 21일 = 1개월)입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>새 1위</li><li><span class="sw s1"></span>밀려난 1위</li></ul>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">주가</h3><div class="chart short" data-draw="tc-path" data-field="level" data-source="top_path"></div></div>
+        <div class="stack-sm"><h3 class="sub">S&amp;P 500 대비</h3><div class="chart short" data-draw="tc-path" data-field="rel" data-source="top_path"></div></div>
+      </div>
+    </section>
+
+    <section id="topcap-bars" class="stack-md">
+      <h3>기간별 S&amp;P 500 대비 평균 초과 수익률</h3>
+      <p class="muted">"교체 전 3개월"은 석 달 전부터 교체일까지, "교체 후"는 교체일(처음 1위에 오른 날)부터, "확정 후"는 20거래일째부터 그 기간 뒤까지입니다. 그 종목 주가 수익률에서 같은 기간 S&amp;P 500 수익률을 뺀 값(%p)입니다.</p>
+      <ul class="legend"><li><span class="sw s0"></span>새 1위</li><li><span class="sw s1"></span>밀려난 1위</li></ul>
+      <div class="bars" data-draw="tc-bars" data-source="top_summary"></div>
+    </section>
+
+    <section id="topcap-caps" class="stack-md">
+      <h3>1위를 해 본 회사들의 시가총액 (로그 눈금)</h3>
+      <p class="muted">주마다 마지막 거래일 값입니다. 선 위에 손가락이나 마우스를 올리면 그 주의 값이 나옵니다.</p>
+      <ul class="legend" data-draw="tc-caps-legend" data-source="top_caps"></ul>
+      <div class="chart" data-draw="tc-caps" data-source="top_caps"></div>
+    </section>
+
+    <section id="topcap-summary" class="stack-md">
+      <h3>요약</h3>
+      <p class="muted">S&amp;P를 이긴 비율은 그 종목이 같은 기간 S&amp;P 500보다 더 오른 교체의 비율입니다.</p>
+      <div class="tablewrap">
+        <table data-source="top_summary" data-row-key="role,window" data-sort-table="top_summary">
+          <thead><tr>
+            <th data-field="role">구분</th><th data-field="window_label">기간</th><th data-field="n">횟수</th>
+            <th data-field="mean_pct">주가 평균</th><th data-field="median_pct">주가 중앙값</th><th data-field="win_pct">오른 비율</th>
+            <th data-field="spx_mean_pct">S&amp;P 500 평균</th><th data-field="ex_mean_pp">초과 평균</th><th data-field="ex_median_pp">초과 중앙값</th><th data-field="beat_pct">S&amp;P를 이긴 비율</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="topcap-list" class="stack-md">
+      <h3>교체마다</h3>
+      <p class="muted">1위 유지는 다음 교체까지 1위였던 거래일 수입니다(20일 미만의 잠깐 역전은 무시). 최근 교체는 기간이 다 지나지 않아 일부가 비어 있습니다.</p>
+      <div class="tablewrap">
+        <table data-source="top_events" data-row-key="no" data-sort-table="top_events">
+          <thead><tr>
+            <th data-field="date">교체일</th><th data-field="new">새 1위</th><th data-field="old">밀려난 1위</th><th data-field="new_cap_b">새 1위 시총($십억)</th><th data-field="reign_days">1위 유지(거래일)</th>
+            <th data-field="new_post1m_ex_pp">새 1위 1개월 초과</th><th data-field="new_post12m_pct">새 1위 1년 주가</th><th data-field="new_post12m_ex_pp">새 1위 1년 초과</th>
+            <th data-field="old_post1m_ex_pp">밀려난 1위 1개월 초과</th><th data-field="old_post12m_pct">밀려난 1위 1년 주가</th><th data-field="old_post12m_ex_pp">밀려난 1위 1년 초과</th>
+            <th data-field="spx_post12m_pct">S&amp;P 500 1년</th>
+            <th data-field="confirm_date">확정일</th><th data-field="new_conf12m_ex_pp">새 1위 확정 후 1년 초과</th><th data-field="old_conf12m_ex_pp">밀려난 1위 확정 후 1년 초과</th>
+          </tr></thead>
+          <tbody data-draw="mk-tbl"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details id="mk-notes-topcap">
+      <summary>계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>시가총액: companiesmarketcap.com의 회사별 시가총액 기록(1996년부터, 처음엔 월말, 최근은 주 단위)을 썼습니다. 기록 사이의 날은 종가에 기록일의 "시가총액 ÷ 종가" 비율을 고르게 이어 붙여 계산했습니다. 그래서 두 회사 시총이 1~2% 안으로 붙어 있던 시기에는 교체일이 며칠 어긋날 수 있습니다.</li>
+        <li>후보: GE, 마이크로소프트, 엑손모빌, 시스코, 인텔, 월마트, 코카콜라, 머크, 화이자, IBM, 씨티그룹, 버크셔, 애플, 알파벳(2014년부터), 아마존, 메타, 엔비디아, 브로드컴, 테슬라. 미국 상장 회사만 봤습니다.</li>
+        <li>교체: 새 회사가 1위에 오른 뒤 20거래일 연속 지키면 교체로 봅니다. 기준일은 처음 1위에 오른 날 종가입니다. 2000년 3월 시스코, 2024년 6월·11월 엔비디아처럼 며칠만 1위였던 경우는 빠집니다.</li>
+        <li>주가: 야후 파이낸스 종가(분할 반영, 배당 미포함)이고, S&amp;P 500도 가격 지수입니다. 초과 수익률 = 종목 수익률 − 같은 기간 S&amp;P 500 수익률.</li>
+        <li>교체 기준일은 새 1위가 이미 많이 오른 뒤라 "교체 전 3개월"은 새 1위가 좋고 밀려난 1위가 나쁠 수밖에 없습니다. 실제로 쓸 수 있는 정보는 교체 뒤 기간입니다. 다만 20거래일을 지켜야 확정되므로, 교체일 당일에는 아직 교체인지 알 수 없습니다.</li>
+        <li>표본이 20번뿐이고, 2005년 GE↔엑손모빌, 2018~2020년 애플↔마이크로소프트처럼 짧은 기간에 몰려 있어 기간이 서로 겹칩니다. 평균 하나가 몇 번의 큰 움직임에 크게 좌우됩니다.</li>
+      </ul>
+    </details>
+  </section>

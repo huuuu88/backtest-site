@@ -90,6 +90,7 @@
     <button type="button" role="tab" data-tab="parity" aria-selected="false">홀수·짝수 해</button>
     <button type="button" role="tab" data-tab="months" aria-selected="false">월별 수익률</button>
     <button type="button" role="tab" data-tab="elections" aria-selected="false">선거 전후</button>
+    <button type="button" role="tab" data-tab="topcap" aria-selected="false">시총 1위 교체</button>
   </nav>
 
   <section id="home" class="tab" role="tabpanel">
@@ -107,8 +108,8 @@
       </div>
     </section>
     <section id="home-mk" class="stack-md">
-      <h2>시장 통계 (나스닥 100 · S&amp;P 500)</h2>
-      <p class="muted">1985년 10월 이후 지수 가격 기준입니다.</p>
+      <h2>시장 통계</h2>
+      <p class="muted">지수 통계는 1985년 10월 이후, 시총 1위 교체는 1996년 이후 기준입니다.</p>
       <div class="homegrid">
         <button type="button" class="card homecard" data-go="parity">
           <span class="ttl">홀수·짝수 해</span>
@@ -129,6 +130,13 @@
           <span class="lab">선거 후 1년 평균 (중간선거 / 대통령선거)</span>
           <span class="kv"><span class="k">나스닥 100</span><span><span class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=중간선거&amp;window=post12m">—</span> / <span class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=나스닥 100&amp;type=대통령선거&amp;window=post12m">—</span></span></span>
           <span class="kv"><span class="k">S&amp;P 500</span><span><span class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=중간선거&amp;window=post12m">—</span> / <span class="num" data-draw="mk-num" data-fmt="pct" data-source="election_summary" data-field="mean_pct" data-where="index=S%26P 500&amp;type=대통령선거&amp;window=post12m">—</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="topcap">
+          <span class="ttl">시총 1위 교체</span>
+          <span class="lab">1996년 이후 <span class="num" data-draw="tc-count">—</span>번. S&amp;P 500 대비 평균 (교체 후 1개월 / 확정 후 1년)</span>
+          <span class="kv"><span class="k">새 1위</span><span><span class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=post1m">—</span> / <span class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=새 1위&amp;window=conf12m">—</span></span></span>
+          <span class="kv"><span class="k">밀려난 1위</span><span><span class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=post1m">—</span> / <span class="num" data-draw="mk-num" data-fmt="pp" data-source="top_summary" data-field="ex_mean_pp" data-where="role=밀려난 1위&amp;window=conf12m">—</span></span></span>
           <span class="go">눌러서 보기 →</span>
         </button>
       </div>

@@ -18,6 +18,7 @@ from bt import data
 from bt.dashboard import write_dashboard
 from bt.engine import run
 from stats.market import INDICES, analyze as market_stats
+from stats.top_cap import COMPANIES, analyze as top_cap_stats
 from strategies import MODULES
 
 # 시장 통계 데이터셋 설명 (홀수·짝수 해, 월별 수익률, 선거 전후 탭)
@@ -29,6 +30,11 @@ MARKET_NOTES = {
     "elections": "선거마다 선거 전 3개월, 후 3·6·12개월 지수 수익률(%). 선거일 종가 기준.",
     "election_summary": "선거 종류·기간별 평균. base_* 는 아무 주나 기준으로 잡은 같은 길이 수익률(평소).",
     "election_path": "선거일 종가 = 100 으로 놓은 거래일별 평균 지수 (-63 ~ +252 거래일, 1년 뒤까지 데이터가 있는 선거만).",
+    "top_events": "미국 시가총액 1위 교체(20거래일 연속 유지로 확정, 1996~). date = 처음 1위에 오른 날, confirm_date = 20거래일째. "
+                  "<역할>_<기간>_pct 는 주가 수익률(%, 배당 미포함), _ex_pp 는 같은 기간 S&P 500 대비 초과(%p). post* 는 date, conf* 는 confirm_date 기준.",
+    "top_summary": "역할(새 1위 / 밀려난 1위) × 기간별 평균. ex_* 는 S&P 500 대비 초과(%p), beat_pct 는 S&P 500보다 더 오른 교체의 비율.",
+    "top_path": "교체일 종가 = 100 으로 놓은 거래일별 평균 주가(level)와 S&P 500 대비(rel, 주가÷지수×100), -63 ~ +252 거래일.",
+    "top_caps": "1위를 해 본 회사들의 주간 시가총액(십억 달러). companiesmarketcap.com 기록을 종가로 이어 붙인 일별 값의 주말 값.",
 }
 
 
@@ -67,6 +73,10 @@ def main():
 
     mk = market_stats({t: ctx.prices(t) for t in INDICES})
     mk.pop("monthly")  # 월별 원자료는 페이지에 쓰지 않음 (요약만 올림)
+    tc = top_cap_stats({t: data.load_close(t, ctx.update) for t in COMPANIES},
+                       {t: data.load_marketcap(slug, ctx.update) for t, (_, slug) in COMPANIES.items()},
+                       ctx.prices("^GSPC")["Close"])
+    mk.update(tc)
     market = {k: (v, MARKET_NOTES[k]) for k, v in mk.items()}
     out = write_dashboard(strategies, results, ctx, built_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), market=market)
     print(f"완료: {out}")

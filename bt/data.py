@@ -100,3 +100,62 @@ def load_prices(ticker: str, update: bool = True) -> pd.DataFrame:
     if cached is None:
         raise RuntimeError(f"{ticker} 캐시가 없습니다 (update=True 로 실행하세요)")
     return cached
+
+
+# ---------------------------------------------------------------- 시가총액 1위 분석용
+CLOSE_DIR = DATA_DIR / "prices_close"
+MCAP_DIR = DATA_DIR / "marketcap"
+MCAP_URL = "https://companiesmarketcap.com/{slug}/marketcap/"
+
+
+def load_close(ticker: str, update: bool = True) -> pd.Series:
+    """분할만 반영하고 배당은 반영하지 않은 종가 (주가 수익률용). data/prices_close/<티커>.csv 캐시."""
+    path = CLOSE_DIR / f"{ticker}.csv"
+    cached = pd.read_csv(path, index_col=0, parse_dates=True)["Close"] if path.exists() else None
+    stale = cached is None or (dt.date.today() - cached.index[-1].date()).days > 0
+    if update and stale:
+        import yfinance as yf
+
+        df = yf.download(ticker, period="max", auto_adjust=False, progress=False)
+        if isinstance(df.columns, pd.MultiIndex):
+            df.columns = df.columns.get_level_values(0)
+        s = df["Close"].dropna()
+        s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+        s.index.name = "date"
+        if not s.empty:
+            CLOSE_DIR.mkdir(parents=True, exist_ok=True)
+            s.to_frame("Close").to_csv(path)
+            return s
+    if cached is None:
+        raise RuntimeError(f"{ticker} 종가 캐시가 없습니다 (update=True 로 실행하세요)")
+    return cached
+
+
+def load_marketcap(slug: str, update: bool = True) -> pd.Series:
+    """companiesmarketcap.com 시가총액 기록(1996~, 처음엔 월말·최근은 주 단위, 달러).
+    페이지에 들어 있는 차트 데이터(data = [{d: 유닉스초, m: 시총/10만 달러}])를 읽는다.
+    data/marketcap/<slug>.csv 캐시."""
+    import json
+    import re
+
+    path = MCAP_DIR / f"{slug}.csv"
+    cached = pd.read_csv(path, index_col=0, parse_dates=True)["mcap"] if path.exists() else None
+    stale = cached is None or (dt.date.today() - cached.index[-1].date()).days > 3
+    if update and stale:
+        try:
+            r = requests.get(MCAP_URL.format(slug=slug), headers=UA, timeout=30)
+            r.raise_for_status()
+            arr = json.loads(re.search(r"data = (\[\{.*?\}\]);", r.text).group(1))
+            s = pd.Series([x["m"] * 1e5 for x in arr],
+                          index=pd.to_datetime([x["d"] for x in arr], unit="s").normalize(), name="mcap")
+            s.index.name = "date"
+            s = s[~s.index.duplicated(keep="last")].sort_index()
+            MCAP_DIR.mkdir(parents=True, exist_ok=True)
+            s.to_frame().to_csv(path)
+            return s
+        except Exception:
+            if cached is None:
+                raise
+    if cached is None:
+        raise RuntimeError(f"{slug} 시가총액 캐시가 없습니다 (update=True 로 실행하세요)")
+    return cached

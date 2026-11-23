@@ -179,7 +179,8 @@ def render_page(strategies, results) -> str:
         sections.append(sec)
     return (page.replace("{{TABS}}", "\n    ".join(tabs_html)).replace("{{SECTIONS}}", "\n".join(sections))
             .replace("{{HOME_CARDS}}", "\n".join(home))
-            .replace("{{STATS_SECTIONS}}", (WEB / "stats_sections.html").read_text(encoding="utf-8").rstrip("\n"))
+            .replace("{{STATS_SECTIONS}}", (WEB / "stats_sections.html").read_text(encoding="utf-8").rstrip("\n") + "\n\n"
+                     + (WEB / "topcap_sections.html").read_text(encoding="utf-8").rstrip("\n"))
             .replace("{{STATS_SCRIPT}}", (WEB / "stats_script.html").read_text(encoding="utf-8").rstrip("\n")))
 
 
@@ -194,7 +195,8 @@ def write_dashboard(strategies, results, ctx, built_at: str, market: dict | None
     metas = {name: _meta(extra, NOTES[name]) for name in rows}
     for name, (rr, note) in (market or {}).items():
         rows[name] = rr
-        metas[name] = [{"label": "설명", "value": note}] + _code_meta(["stats/market.py", "bt/data.py", "build.py"])
+        src = "stats/top_cap.py" if name.startswith("top_") else "stats/market.py"
+        metas[name] = [{"label": "설명", "value": note}] + _code_meta([src, "bt/data.py", "build.py"])
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "data").glob("*.json"):
         if old.stem not in rows:
