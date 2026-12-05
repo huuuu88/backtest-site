@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>백테스트 모음</title>
+<style>
+/* claude.ai 대시보드가 주던 디자인 값을 직접 정한다. 휴대폰 다크 모드를 따라간다. */
+:root {
+  --font-anthropic-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-anthropic-serif: var(--font-anthropic-sans);
+  --cds-font-size-title: 1.75rem; --cds-font-size-heading: 1.3rem; --cds-font-size-body: 1rem; --cds-font-size-caption: 0.82rem;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 18px; --cds-gap-xl: 28px; --cds-pad-lg: 16px; --cds-radius: 10px;
+  --color-bg: #ffffff; --color-fg: #1d1d1f; --color-fg-muted: #6b6b70; --color-panel: #f5f5f7; --color-border-line: #e3e3e8;
+  --color-ok: #1f8a4c; --color-bad: #c8372d;
+  --cds-text-secondary: #6b6b70; --cds-border: #d8d8de; --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.12);
+  --cds-chart-grid: #ececf0; --cds-chart-axis: #b8b8c0; --cds-chart-muted: #c4c4cc; --cds-chart-reference: #8e8e96;
+  --s0: #2f6fdb; --s1: #e0782f; --s2: #2c9b68; --s3: #c2457a; --s4: #8459d1; --s5: #b8961b; --s6: #2f9cb3; --s7: #77777f;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #161618; --color-fg: #ececf0; --color-fg-muted: #9d9da6; --color-panel: #222226; --color-border-line: #303036;
+    --color-ok: #4cc27e; --color-bad: #ff6b5e;
+    --cds-text-secondary: #9d9da6; --cds-border: #3a3a40; --cds-surface-popover: #26262b; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+    --cds-chart-grid: #2a2a2f; --cds-chart-axis: #55555c; --cds-chart-muted: #4a4a52; --cds-chart-reference: #7a7a82;
+    --s0: #6c9cf0; --s1: #f29a5a; --s2: #4cc28a; --s3: #e76fa0; --s4: #a888ec; --s5: #dcbc45; --s6: #5cc2d6; --s7: #a0a0a8;
+  }
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+body { font-family: var(--font-anthropic-sans); -webkit-text-size-adjust: 100%; }
+#root { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+.bx .tabs { scrollbar-width: none; }
+.bx .tabs::-webkit-scrollbar { display: none; }
+.built { margin-top: 32px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+</style>
+<script src="d3.min.js"></script>
+<script>
+/* claude.ai 대시보드의 dash 기능을 대신한다: 데이터 불러오기, 그리기, 탭 상태, 색 */
+window.dash = (function () {
+  const IDS = {{DATASETS}};
+  const store = {};
+  IDS.forEach((id) => { store[id] = { status: 'loading', data: [] }; });
+  const draws = {}, onData = [];
+  let params = {}, queued = false, ready = false;
+  const visible = (el) => !el.closest('[hidden]');
+  const run = (name) => {
+    if (!ready) return;
+    document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => {
+      if (!visible(el)) return;
+      try { draws[name](el); } catch (e) { console.error(name, e); }
+    });
+  };
+  const runOnData = () => onData.forEach((fn) => { try { fn(); } catch (e) { console.error('onData', e); } });
+  const rerunAll = () => { Object.keys(draws).forEach(run); };
+  const schedule = () => {
+    if (queued) return; queued = true;
+    requestAnimationFrame(() => { queued = false; runOnData(); rerunAll(); });
+  };
+  const api = {
+    colors: ['var(--s0)', 'var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)', 'var(--s6)', 'var(--s7)'],
+    data: (id) => store[id] || { status: 'missing', data: [] },
+    draw: (name, fn) => {
+      if (typeof name === 'string' && typeof fn === 'function') { draws[name] = fn; run(name); }
+      else if (typeof name === 'string' && draws[name]) run(name);
+    },
+    onData: (fn) => { onData.push(fn); },
+    params: () => params,
+    setParams: (p) => { params = Object.assign({}, params, p); runOnData(); rerunAll(); },
+    setLink: (id) => { try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// 등 */ } },
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    ready = true;
+    // 숨어 있던 탭이 보이면 그 안의 그림을 다시 그린다 (숨은 상태에선 폭을 몰라서 그리지 않음)
+    new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    let w = window.innerWidth, t = null;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === w) return; w = window.innerWidth;
+      clearTimeout(t); t = setTimeout(rerunAll, 200);
+    });
+    IDS.forEach((id) => fetch('data/' + id + '.json')
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((rows) => { store[id] = { status: 'ok', data: rows }; })
+      .catch(() => { store[id] = { status: 'error', data: [] }; })
+      .finally(schedule));
+    schedule();
+    // 주소의 #탭 을 바꾸면(링크·뒤로 가기) 그 탭을 연다
+    window.addEventListener('hashchange', () => { if (window.BX) BX.openTab(location.hash.replace('#', '') || 'home'); });
+  });
+  return api;
+})();
+</script>
+</head>
+<body>
+<div id="root">
+{{PAGE}}
+<p class="built">계산 시각: {{BUILT_AT}}</p>
+</div>
+</body>
+</html>

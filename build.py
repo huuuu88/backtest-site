@@ -16,6 +16,7 @@ from functools import cached_property
 
 from bt import data
 from bt.dashboard import write_dashboard
+from bt.site import write_site
 import pandas as pd
 
 from bt.engine import TOP1, run
@@ -102,8 +103,10 @@ def main():
     tc = top_cap_stats(ctx.company_closes, ctx.company_mcaps, ctx.prices("^GSPC")["Close"])
     mk.update(tc)
     market = {k: (v, MARKET_NOTES[k]) for k, v in mk.items()}
-    out = write_dashboard(strategies, results, ctx, built_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), market=market)
-    print(f"완료: {out}")
+    built_at = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    out = write_dashboard(strategies, results, ctx, built_at=built_at, market=market)
+    site = write_site(built_at)
+    print(f"완료: {out}, 사이트: {site}")
 
 
 if __name__ == "__main__":
