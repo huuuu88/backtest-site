@@ -16,9 +16,11 @@ from functools import cached_property
 
 from bt import data
 from bt.dashboard import write_dashboard
-from bt.engine import run
+import pandas as pd
+
+from bt.engine import TOP1, run
 from stats.market import INDICES, analyze as market_stats
-from stats.top_cap import COMPANIES, analyze as top_cap_stats
+from stats.top_cap import COMPANIES, analyze as top_cap_stats, confirmed_leader, daily_caps
 from strategies import MODULES
 
 # 시장 통계 데이터셋 설명 (홀수·짝수 해, 월별 수익률, 선거 전후 탭)
@@ -53,6 +55,29 @@ class Context:
             self._prices[ticker] = data.load_prices(ticker, self.update)
         return self._prices[ticker]
 
+    @cached_property
+    def company_closes(self):
+        return {t: data.load_close(t, self.update) for t in COMPANIES}
+
+    @cached_property
+    def company_mcaps(self):
+        return {t: data.load_marketcap(slug, self.update) for t, (_, slug) in COMPANIES.items()}
+
+    @cached_property
+    def top1_leader(self):
+        """날짜 → 그날 확정된 시총 1위 티커 (시총 1위 교체 탭과 같은 기준)."""
+        return confirmed_leader(daily_caps(self.company_closes, self.company_mcaps))
+
+    def top1_universe(self, start):
+        """start 이후(직전 며칠 포함) 1위였던 티커들 = 시총 1위 계좌가 살 수 있는 종목."""
+        ld = self.top1_leader
+        return sorted(set(ld[ld.index >= start - pd.Timedelta(days=10)].unique()))
+
+    def prices_for(self, s):
+        if TOP1 in s.tickers:
+            return {u: self.prices(u) for u in self.top1_universe(s.start)}
+        return {t: self.prices_in(t, s.currency) for t in s.tickers}
+
     def prices_in(self, ticker, currency):
         return self.prices(ticker)  # 달러로만 계산 (원화 환산 버전은 2026-11-22 삭제)
 
@@ -66,7 +91,7 @@ def main():
     strategies, results = [], []
     for mod in MODULES:
         for s in mod.build(ctx):
-            res = run(s, {t: ctx.prices_in(t, s.currency) for t in s.tickers})
+            res = run(s, ctx.prices_for(s))
             strategies.append(s)
             results.append(res)
             k = res["kpi"]
@@ -74,9 +99,7 @@ def main():
 
     mk = market_stats({t: ctx.prices(t) for t in INDICES})
     mk.pop("monthly")  # 월별 원자료는 페이지에 쓰지 않음 (요약만 올림)
-    tc = top_cap_stats({t: data.load_close(t, ctx.update) for t in COMPANIES},
-                       {t: data.load_marketcap(slug, ctx.update) for t, (_, slug) in COMPANIES.items()},
-                       ctx.prices("^GSPC")["Close"])
+    tc = top_cap_stats(ctx.company_closes, ctx.company_mcaps, ctx.prices("^GSPC")["Close"])
     mk.update(tc)
     market = {k: (v, MARKET_NOTES[k]) for k, v in mk.items()}
     out = write_dashboard(strategies, results, ctx, built_at=dt.datetime.now().strftime("%Y-%m-%d %H:%M"), market=market)

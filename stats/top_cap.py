@@ -76,6 +76,16 @@ def find_changes(caps: pd.DataFrame) -> tuple[list[dict], pd.Series]:
     return events, leader
 
 
+def confirmed_leader(caps: pd.DataFrame) -> pd.Series:
+    """날짜 → 그날 장 마감 기준으로 '확정된' 1위 티커. 새 1위는 20거래일째(확정일)부터 1위로 친다.
+    그날까지 알 수 있는 정보만 쓰므로 그날 신호에 써도 미래 정보가 섞이지 않는다."""
+    events, leader = find_changes(caps)
+    out = pd.Series(events[0]["old"] if events else leader.iloc[0], index=leader.index, dtype=object)
+    for e in events:
+        out[out.index >= e["confirm"]] = e["new"]
+    return out
+
+
 def _close_on_or_before(s: pd.Series, d: pd.Timestamp):
     i = s.index.searchsorted(d, side="right") - 1
     return float(s.iloc[i]) if i >= 0 else None

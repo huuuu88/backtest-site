@@ -7,18 +7,18 @@
   · 신고가 매도: VIX 매수 뒤 종가가 상장 이후 최고 종가에 다시 닿으면 50%, 다음 날부터 VIX 15 이하인 날마다 2%,
     15를 넘으면 멈춤, 다음 VIX 매수가 있어야 다시 장전
 매수만 하는 탭은 만들지 않았다 (사용자 선택: 단계 매도·신고가 매도 두 탭).
-20 판의 MDD가 깊어 사용자가 기준을 30·40·50으로도 보자고 해서, 기준마다 두 탭씩 만든다 (매도 규칙은 같음).
+20 판의 MDD가 깊어 사용자가 30·40·50도 보자고 했고, 그 뒤 40·50은 매수 횟수가 너무 적어 뺐다. 기준마다 두 탭씩 (매도 규칙은 같음).
 """
 from __future__ import annotations
 
 import pandas as pd
 
-from bt.engine import Indicator, Strategy
+from bt.engine import TOP1, Indicator, Strategy
 
-from .fear_greed import CURRENCY
+from .fear_greed import CURRENCY, TICKERS, TOP1_RULE, top1_kwargs
 
 BUY_LEVEL = 20
-BUY_LEVELS = (20, 30, 40, 50)  # 2026-12-06 사용자 지정: 20·30·40·50 돌파 매수를 모두 탭으로
+BUY_LEVELS = (20, 30)  # 2026-12-06 사용자 지정: 20·30·40·50 을 만들었다가, 40·50 은 매수 횟수가 너무 적어(8번·3번) 사용자가 정리를 지시
 SELL_START, SELL_STEP = 15, 1
 ATH_FIRST, ATH_DAILY, ATH_EXIT = 0.50, 0.02, 15
 
@@ -83,7 +83,7 @@ def ath_sells(close: pd.Series, vix: pd.Series, buy_dates, start) -> pd.Series:
 
 def build(ctx) -> list[Strategy]:
     vix = ctx.prices("^VIX")["Close"]
-    tickers = ["TQQQ", "QLD", "SOXL"]
+    tickers = TICKERS
     start = pd.Timestamp("2020-01-01")  # 분석 시작일 (공탐 전략과 같게)
     ind = Indicator("VIX", vix, VIX_BANDS)
     sells = ladder_sells(vix)
@@ -95,7 +95,7 @@ def build(ctx) -> list[Strategy]:
 
 def _build_level(ctx, vix, lv, tickers, start, ind, sells) -> list[Strategy]:
     buys = cross_up(vix, lv)
-    ath = {t: ath_sells(ctx.prices(t)["Close"], vix, buys, start) for t in tickers}
+    ath = {t: ath_sells(ctx.prices(t)["Close"], vix, buys, start) for t in tickers if t != TOP1}
     buy_cond = ("조건", f"VIX 종가가 {lv} 아래에 있다가 {lv} 이상으로 올라선 날 (전날 {lv} 미만 → 그날 {lv} 이상)")
 
     out = []
@@ -104,7 +104,7 @@ def _build_level(ctx, vix, lv, tickers, start, ind, sells) -> list[Strategy]:
                             ("-ath", f"VIX {lv} 돌파 매수 + 신고가 매도", "ath")]:
         tab = f"vix-cross{lv}{vk}"
         if kind == "ath":
-            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, 신고가에서 50% + VIX 15 이하 구간 매일 2% 매도: TQQQ vs QLD vs SOXL"
+            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, 신고가에서 50% + VIX 15 이하 구간 매일 2% 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
             summary = (f"VIX가 {lv} 아래에서 {lv} 이상으로 올라선 날마다 {c['each']}씩 사고, 그 뒤 주가가 상장 이후 최고 종가에 다시 닿으면 "
                        "보유 수량의 50%를 팝니다. 이어서 VIX가 15 이하인 날마다 2%씩 팔고, 15를 넘으면 멈춥니다. 판 돈은 다음 매수에 먼저 씁니다.")
             rules = [buy_cond,
@@ -113,7 +113,7 @@ def _build_level(ctx, vix, lv, tickers, start, ind, sells) -> list[Strategy]:
                      ("매도 2", "그다음 날부터 VIX가 15 이하인 날마다 보유 수량의 2%. 15를 넘으면 멈춤"),
                      ("반복", f"멈춘 뒤 다음 VIX {lv} 돌파 매수가 있어야 다시 신고가 50% 매도가 가능")]
         else:
-            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, VIX 15 이하 구간에서 5%씩 단계 매도: TQQQ vs QLD vs SOXL"
+            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, VIX 15 이하 구간에서 5%씩 단계 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
             summary = (f"VIX가 {lv} 아래에서 {lv} 이상으로 올라선 날마다 {c['each']}씩 사고, VIX가 15·14·13…에 처음 내려설 때마다 "
                        "보유 수량의 5%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.")
             rules = [buy_cond,
@@ -124,10 +124,16 @@ def _build_level(ctx, vix, lv, tickers, start, ind, sells) -> list[Strategy]:
                   ("현금", "판 돈은 이자 없이 계좌에 두고 평가액에 포함. 투자금은 밖에서 새로 넣은 돈만 셈"),
                   ("기타", "소수점 매매 허용, 수수료·세금 미반영"),
                   ("주가", "야후 파이낸스 수정주가 (분할·배당 반영)")]
+        if kind == "ath":
+            sells_for = lambda close: ath_sells(close, vix, buys, start)
+        else:
+            sells_for = lambda close: 1 - (1 - 0.05) ** sells
+        top1 = top1_kwargs(ctx, start, sells_for)
         for t in tickers:
             out.append(Strategy(
                 id=f"{tab}-{t}", tab=tab, group="VIX", short=short, title=title, summary=summary,
-                rules=rules + c["rules"] + TAIL_RULES, tickers=[t], amount=c["amount"], start=start,
+                rules=rules + [TOP1_RULE] + c["rules"] + TAIL_RULES, tickers=[t], amount=c["amount"], start=start,
                 signal_dates=buys, indicator=ind, indicator_key="vix", currency="USD",
-                sell_fracs=ath[t] if kind == "ath" else 1 - (1 - 0.05) ** sells))
+                sell_fracs=None if t == TOP1 else (ath[t] if kind == "ath" else 1 - (1 - 0.05) ** sells),
+                **(top1 if t == TOP1 else {})))
     return out

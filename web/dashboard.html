@@ -96,7 +96,7 @@
   <section id="home" class="tab" role="tabpanel">
     <section id="home-bt" class="stack-md">
       <h2>백테스트</h2>
-      <p class="muted">공포탐욕지수가 Extreme Fear인 날, 또는 VIX가 20을 넘는 날 TQQQ·QLD·SOXL을 종목마다 따로 샀을 때입니다. 연환산 수익률은 XIRR, MDD는 최대 낙폭입니다.</p>
+      <p class="muted">공포탐욕지수가 Extreme Fear인 날, 또는 VIX가 20·30을 넘는 날 TQQQ·QLD·SOXL·QQQ·시총 1위를 종목마다 따로 샀을 때입니다. 연환산 수익률은 XIRR, MDD는 최대 낙폭입니다.</p>
       <div class="homegrid">
         <button type="button" class="card homecard" data-go="overview">
           <span class="ttl">전체 비교</span>
@@ -146,23 +146,23 @@
   <section id="overview" class="tab" role="tabpanel" hidden>
     <div class="stack-sm">
       <h2>전략 한눈에 보기</h2>
-      <p class="lead">각 탭은 같은 신호로 TQQQ, QLD, SOXL을 각각 따로 샀을 때를 나란히 비교합니다. 세 종목을 함께 산 것이 아니라 종목마다 별도 계좌입니다. 연환산 수익률(XIRR)은 돈을 넣은 시점과 금액까지 반영한 1년 기준 수익률입니다.</p>
+      <p class="lead">각 탭은 같은 신호로 TQQQ, QLD, SOXL, QQQ, 그때의 시총 1위를 각각 따로 샀을 때를 나란히 비교합니다. 여러 종목을 함께 산 것이 아니라 종목마다 별도 계좌입니다. 연환산 수익률(XIRR)은 돈을 넣은 시점과 금액까지 반영한 1년 기준 수익률입니다.</p>
     </div>
     <section id="ov-xirr" class="stack-md">
       <h3>연환산 수익률: 종목별 비교</h3>
-      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li><li><span class="sw s3"></span>QQQ</li><li><span class="sw s4"></span>시총 1위</li></ul>
       <div class="bars" data-draw="ov-bars" data-source="strategies"></div>
     </section>
     <section id="ov-mdd" class="stack-md">
       <h3>최대 낙폭(MDD): 종목별 비교</h3>
       <p class="muted">막대가 길수록 고점 대비 더 크게 떨어졌다는 뜻입니다.</p>
-      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li><li><span class="sw s3"></span>QQQ</li><li><span class="sw s4"></span>시총 1위</li></ul>
       <div class="bars" data-draw="ov-mdd" data-source="strategies"></div>
     </section>
     <section id="ov-calmar" class="stack-md">
       <h3>칼마 비율(CAGR ÷ MDD): 종목별 비교</h3>
       <p class="muted">떨어진 폭 대비 얼마나 벌었는지입니다. 클수록 좋습니다. CAGR과 MDD 모두 수익률 지수 기준입니다.</p>
-      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li></ul>
+      <ul class="legend"><li><span class="sw s0"></span>TQQQ</li><li><span class="sw s1"></span>QLD</li><li><span class="sw s2"></span>SOXL</li><li><span class="sw s3"></span>QQQ</li><li><span class="sw s4"></span>시총 1위</li></ul>
       <div class="bars" data-draw="ov-calmar" data-source="strategies"></div>
     </section>
     <section id="ov-list" class="stack-md">
@@ -193,11 +193,12 @@
       <li>"매일 매수" 탭은 한 번 산 주식을 팔지 않습니다. 소수점 주식 매매를 허용했고, 수수료·세금·환전 비용은 넣지 않았습니다.</li>
       <li>"단계 매도" 탭은 공포탐욕지수가 60 이상일 때 60·65·70…(5 간격) 단계에 처음 닿는 날마다 그날 보유 수량의 5%를 다음 거래일 시가에 팝니다. 하루에 두 단계를 넘으면 두 번 팝니다. 지수가 60 아래로 내려가면 단계가 초기화돼 다시 60부터 셉니다. 판 돈은 이자 없이 현금으로 두었다가 다음 매수 때 먼저 쓰고, 모자라는 만큼만 새 돈을 넣습니다. 그래서 이 탭의 "넣은 돈"은 밖에서 새로 넣은 돈만이고, 평가액에는 남은 현금이 포함됩니다.</li>
       <li>"신고가 매도" 탭은 Extreme Fear 매수가 있은 뒤 종가가 상장 이후 최고 종가에 다시 닿으면 보유 수량의 50%를 팔고, 다음 날부터 공포탐욕지수가 60을 넘는 날마다 2%씩 팝니다. 60 이하가 되면 멈추고, 다음 Extreme Fear 매수가 있어야 다시 50% 매도가 가능합니다. 신고가가 나온 날 지수가 이미 60 이하면 50%만 팔고 끝납니다. 현금 처리는 단계 매도와 같습니다.</li>
-      <li>"VIX" 탭 두 개는 공탐 전략의 VIX 판입니다. VIX 종가가 20 아래에 있다가 20 이상으로 올라선 날에만 삽니다. 공탐 "60 이상(탐욕)" 대신 "VIX 15 이하"를 매도 구간으로 씁니다. 단계 매도는 VIX가 15·14·13…(1 간격)에 처음 내려설 때마다 5%를 팔고 15를 넘으면 초기화합니다. 신고가 매도는 VIX 매수 뒤 신고가에서 50%, 다음 날부터 VIX 15 이하인 날마다 2%를 팔고 15를 넘으면 멈춥니다. VIX는 야후 파이낸스 ^VIX 종가입니다.</li>
+      <li>"시총 1위"는 매수 신호일 장 마감 기준으로 확정된 미국 시가총액 1위 주식을 사는 계좌입니다. 새 1위는 20거래일 연속 1위를 지킨 날부터 1위로 칩니다(시총 1위 교체 탭과 같은 기준이고, 그날까지 알 수 있는 정보만 씁니다). 1위가 바뀌어도 이전 1위 주식은 팔지 않고 그대로 들고 가며, 매도 규칙은 보유 종목마다 따로 적용합니다(신고가 매도는 그 종목의 신고가 기준). 2020년 이후 확정 1위는 애플·마이크로소프트·엔비디아였습니다. QQQ는 나스닥 100 ETF(1배)입니다.</li>
+      <li>"VIX" 탭은 공탐 전략의 VIX 판입니다. VIX 종가가 20(또는 30) 아래에 있다가 그 이상으로 올라선 날에만 삽니다. 40·50 기준도 계산했지만 매수가 8번·3번뿐이라 뺐습니다. 공탐 "60 이상(탐욕)" 대신 "VIX 15 이하"를 매도 구간으로 씁니다. 단계 매도는 VIX가 15·14·13…(1 간격)에 처음 내려설 때마다 5%를 팔고 15를 넘으면 초기화합니다. 신고가 매도는 VIX 매수 뒤 신고가에서 50%, 다음 날부터 VIX 15 이하인 날마다 2%를 팔고 15를 넘으면 멈춥니다. VIX는 야후 파이낸스 ^VIX 종가입니다.</li>
       <li>주가는 야후 파이낸스 수정주가(분할·배당 반영)입니다.</li>
       <li>매수는 신호마다 종목당 $10,000이고 모든 계산은 달러로 합니다(원화 환산 버전은 2026-11-22에 뺐습니다).</li>
       <li>분석 기간은 2020-01-01부터 최신 거래일까지입니다. 공포탐욕지수는 2021년 1월까지가 공개 아카이브, 그 뒤는 CNN 공식 값입니다(whit3rabbit/fear-greed-data). 아카이브에는 2020-06-05 ~ 2020-07-09가 비어 있어 그 기간엔 신호가 없습니다.</li>
-      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. 매도가 없는 계좌는 종목이 하나뿐이라 MDD가 첫 매수 이후 그 종목의 가격 낙폭과 같고, 매수 시점과 상관이 없어 월 적립과도 같습니다. 매도하는 계좌는 현금 비중만큼 낙폭이 줄어듭니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
+      <li>MDD(최대 낙폭)는 수익률 지수 기준입니다. 중간에 넣은 돈의 효과를 빼고 보유 종목의 가격 변동만으로 펀드 기준가처럼 지수를 만든 뒤, 그 지수가 고점에서 가장 많이 떨어진 폭을 잽니다. 계좌 평가액은 새 돈이 계속 들어와 하락이 가려지므로 쓰지 않았습니다. 매도가 없는 계좌는 종목이 하나뿐이라 MDD가 첫 매수 이후 그 종목의 가격 낙폭과 같고, 매수 시점과 상관이 없어 월 적립과도 같습니다(시총 1위 계좌는 여러 종목을 들고 있어 예외). 매도하는 계좌는 현금 비중만큼 낙폭이 줄어듭니다. "가장 나빴던 평가 수익률"은 이와 달리 그 시점까지 넣은 돈 전체 대비 평가 손익이 가장 나빴던 값입니다.</li>
       <li>"매월 나눠 매수"는 전략이 실제로 쓴 총액을 같은 기간의 매월 첫 거래일 시가에 똑같이 나눠 산 경우입니다. 돈이 들어가는 시점이 달라 누적 투자금 곡선은 서로 다릅니다.</li>
       <li>칼마 비율 = CAGR ÷ |MDD|. CAGR은 MDD와 같은 수익률 지수(중간에 넣은 돈의 효과를 뺀 지수)가 첫 매수일부터 지금까지 해마다 평균 몇 % 자랐는지입니다. 그래서 돈을 넣은 시점까지 반영하는 연환산 수익률(XIRR)과는 값이 다릅니다.</li>
       <li>제외한 전략: "Extreme Fear 첫날만 매수"(연속 구간의 첫날에만 매수)는 매일 매수보다 성과가 좋지 않아 2026-11-22에 뺐습니다. "단계 매도 10%"도 5%보다 성과가 낮아 같은 날 뺐습니다.</li>
@@ -233,7 +234,8 @@ window.BX = (function () {
   const parse = d3.utcParse('%Y-%m-%d');
   const day = d3.utcFormat('%Y-%m-%d');
   const curOf = (tab) => { const r = window.dash ? dash.data('strategies') : null; const row = r && r.status === 'ok' ? r.data.find((x) => x.tab === tab) : null; return row ? row.currency : 'USD'; };
-  const sidOf = (el) => { const s = el.closest('[data-sid]'); return s ? s.dataset.sid : null; };
+  const stratTab = () => (window.dash && dash.params && (dash.params() || {}).tab) || null;
+  const sidOf = (el) => (el.closest('#strat') ? stratTab() : null);
   const color = (i) => (window.dash && dash.colors && dash.colors[i]) || 'currentColor';
 
   function niceTicks(lo, hi, base) {
@@ -372,17 +374,21 @@ window.BX = (function () {
   function td(text, cls) { const c = document.createElement('td'); c.textContent = text; if (cls) c.className = cls; return c; }
   function toneCls(v) { return v == null ? '' : v > 0 ? 'good' : v < 0 ? 'bad' : ''; }
 
+  // 탭 열기. 전략 탭(위 탭 줄에 있고 같은 id 의 section 이 없는 것)은 #strat 를 열고 dash.params().tab 으로 고른다.
   function openTab(id) {
-    const secs = document.querySelectorAll('.bx section.tab');
-    let found = false;
-    secs.forEach((s) => { if (s.id === id) found = true; });
-    if (!found) id = 'home';
-    secs.forEach((s) => { s.hidden = s.id !== id; });
-    document.querySelectorAll('.bx .tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    const secs = [...document.querySelectorAll('.bx section.tab')];
+    const btns = [...document.querySelectorAll('.bx .tabs button')];
+    const own = secs.some((s) => s.id === id && s.id !== 'strat');
+    const strat = !own && btns.some((b) => b.dataset.tab === id) && secs.some((s) => s.id === 'strat');
+    if (!own && !strat) id = 'home';
+    const show = strat ? 'strat' : id;
+    secs.forEach((s) => { s.hidden = s.id !== show; });
+    if (strat && window.dash && dash.setParams && stratTab() !== id) dash.setParams({ tab: id });
+    btns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
     if (window.dash && dash.setLink) dash.setLink(id);
   }
 
-  return { fmt, parse, day, sidOf, curOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
+  return { fmt, parse, day, sidOf, stratTab, curOf, color, lineChart, barGroups, sort, sorted, td, toneCls, openTab };
 })();
 </script>
 
@@ -393,6 +399,8 @@ window.BX = (function () {
   document.querySelectorAll('.bx .sw.s0, .bx .dot.s0').forEach((e) => { e.style.background = BX.color(0); });
   document.querySelectorAll('.bx .sw.s1, .bx .dot.s1').forEach((e) => { e.style.background = BX.color(1); });
   document.querySelectorAll('.bx .sw.s2, .bx .dot.s2').forEach((e) => { e.style.background = BX.color(2); });
+  document.querySelectorAll('.bx .sw.s3, .bx .dot.s3').forEach((e) => { e.style.background = BX.color(3); });
+  document.querySelectorAll('.bx .sw.s4, .bx .dot.s4').forEach((e) => { e.style.background = BX.color(4); });
   document.querySelectorAll('.bx table[data-sort-table]').forEach((t) => {
     t.querySelector('thead').addEventListener('click', (ev) => {
       const th = ev.target.closest('th[data-field]'); if (!th) return;
@@ -423,7 +431,8 @@ window.BX = (function () {
   // tab 으로 거르기 (strategies·equity·yearly·trades 모두 tab 열이 있음)
   const rowsFor = (id, tab) => { const r = dash.data(id); return { st: r.status, rows: r.status === 'ok' ? r.data.filter((x) => !tab || x.tab === tab) : [] }; };
   const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
-  const tickersOf = (el) => { const s = el.closest('[data-tickers]'); return s ? s.dataset.tickers.split(',') : []; };
+  const tabRow = () => { const r = dash.data('tabs'); return r.status === 'ok' ? r.data.find((x) => x.tab === BX.stratTab()) || null : null; };
+  const tickersOf = () => { const t = tabRow(); return t ? t.tickers : []; };
   const tColor = (el, t) => BX.color(Math.max(0, tickersOf(el).indexOf(t)));
   const encKey = (...a) => a.map((x) => encodeURIComponent(String(x))).join(',');
 
@@ -499,6 +508,83 @@ window.BX = (function () {
     }));
   });
 
+  // 전략 탭 틀: 지금 고른 전략의 글자·카드·범례·규칙
+  dash.onData(() => {
+    const t = tabRow();
+    document.querySelectorAll('#strat-fg').forEach((x) => { x.hidden = !(t && t.indicator_key === 'fear_greed'); });
+    document.querySelectorAll('#strat-fg-sell').forEach((x) => { x.hidden = !(t && t.has_sell); });
+  });
+  dash.draw('st-tabtext', (el) => {
+    const r = dash.data('tabs'), t = tabRow();
+    if (r.status !== 'ok' || !t) { fail(el, r.status); return; }
+    el.textContent = t[el.dataset.field] ?? '—';
+  });
+  dash.draw('st-first', (el) => {
+    const r = dash.data('strategies'), t = tabRow();
+    if (r.status !== 'ok' || !t) { fail(el, r.status); return; }
+    const row = r.data.find((x) => x.id === t.first_id);
+    el.textContent = (F[el.dataset.fmt] || F.text)(row ? row[el.dataset.field] : null, row ? row.currency : 'USD');
+  });
+  dash.draw('st-legend', (el) => {
+    el.replaceChildren(...tickersOf().map((name, i) => {
+      const li = document.createElement('li'); const sw = document.createElement('span');
+      sw.className = 'sw'; sw.style.background = BX.color(i); li.append(sw, name); return li;
+    }));
+  });
+  dash.draw('st-rules', (el) => {
+    const t = tabRow();
+    el.replaceChildren(...(t ? t.rules : []).map((x) => {
+      const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = x.k;
+      li.append(b, ' ' + x.v); return li;
+    }));
+  });
+  const CARD = [  // [앞 글자, 열, 서식, 뒤 글자]
+    [['연환산 수익률']], [null, 'xirr_pct', 'pct', 'big'],
+    [['넣은 돈 ', 'invested', 'usd'], [' → 평가액 ', 'value', 'usd'], [' (투자금의 ', 'mult', 'mult'], ['배)']],
+    [['칼마 ', 'calmar', 'ratio'], [' (CAGR ', 'cagr_pct', 'pct'], [')']],
+    [['MDD ', 'mdd_pct', 'pct', 'bad'], [' · 월 적립 연환산 ', 'dca_xirr_pct', 'pct']],
+  ];
+  dash.draw('st-cards', (el) => {
+    const { st, rows } = rowsFor('strategies', BX.stratTab());
+    if (st !== 'ok') { el.replaceChildren(); return; }
+    const names = tickersOf();
+    el.replaceChildren(...rows.map((s) => {
+      const card = document.createElement('div'); card.className = 'card'; card.id = s.id + '-card';
+      const nm = document.createElement('span'); nm.className = 'tname';
+      const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = BX.color(Math.max(0, names.indexOf(s.ticker)));
+      nm.append(sw, s.ticker); card.appendChild(nm);
+      const num = (f, fmt, cls) => {
+        const n = document.createElement('span'); n.className = 'num' + (cls ? ' ' + cls : '');
+        n.dataset.source = 'strategies'; n.dataset.field = f; n.dataset.where = 'id=' + s.id;
+        n.textContent = F[fmt](s[f], s.currency);
+        if (cls === 'big') n.classList.add(...BX.toneCls(s[f]).split(' ').filter(Boolean));
+        return n;
+      };
+      for (const line of CARD) {
+        if (line[0] === null) { card.appendChild(num(line[1], line[2], line[3])); continue; }
+        const lab = document.createElement('span'); lab.className = 'lab';
+        for (const [txt, f, fmt, cls] of line) { lab.append(txt); if (f) lab.appendChild(num(f, fmt, cls)); }
+        card.appendChild(lab);
+      }
+      return card;
+    }));
+  });
+  // 연도별·매매 내역 표의 열 (종목·매도 여부에 따라 달라짐): 머리글과 본문이 같은 목록을 쓴다
+  const yrCols = (t) => [['year', '연도'], ['n_signals', '매수한 날'],
+    ...(t.has_sell ? t.tickers.map((x) => [`inv_${x}`, `${x} 누적 투자금`]) : [['invested_year', '그해 투자금'], ['invested_cum', '누적 투자금']]),
+    ...t.tickers.map((x) => [`yr_${x}`, `${x} 그해 수익률`]), ...t.tickers.map((x) => [`ret_${x}`, `${x} 누적 수익률`])];
+  const trCols = (t) => [['signal_date', '신호일'], ['side', '구분'], ['exec_date', '체결일'], ['indicator', '지수'], ['amount', '매수 금액'],
+    ...t.tickers.map((x) => [`px_${x}`, `${x} 체결가(달러)`]), ...(t.has_top1 ? [['top1_stock', '시총 1위 종목']] : []),
+    ...(t.has_sell ? t.tickers.map((x) => [`sold_${x}`, `${x} 매도액`]) : [])];
+  const head = (el, cols, key) => {
+    const tr = document.createElement('tr'); const so = BX.sort[key];
+    tr.append(...cols.map(([f, name]) => { const th = document.createElement('th'); th.dataset.field = f; th.textContent = name;
+      if (so && so.field === f) th.setAttribute('aria-sort', so.dir === 'asc' ? 'ascending' : 'descending'); return th; }));
+    el.replaceChildren(tr);
+  };
+  dash.draw('st-yrhead', (el) => { const t = tabRow(); if (!t) { el.replaceChildren(); return; } head(el, yrCols(t), 'yearly'); });
+  dash.draw('st-trhead', (el) => { const t = tabRow(); if (!t) { el.replaceChildren(); return; } head(el, trCols(t), 'trades'); });
+
   // 탭 안: 종목별 선
   const tickerSeries = (el, rows, field) => tickersOf(el).map((t) => ({
     name: t, color: tColor(el, t),
@@ -552,7 +638,7 @@ window.BX = (function () {
         BX.td((s.xirr_diff_pp > 0 ? '+' : '') + F.num1(s.xirr_diff_pp), BX.toneCls(s.xirr_diff_pp)),
         BX.td(F.pct(s.mdd_pct), 'bad'), BX.td(F.pct(s.cagr_pct), BX.toneCls(s.cagr_pct)), BX.td(F.ratio(s.calmar)), BX.td(s.mdd_peak), BX.td(s.mdd_trough), BX.td(s.mdd_recovered),
         BX.td(F.pct(s.worst_pct), BX.toneCls(s.worst_pct)), BX.td(F.int(s.n_sells)), BX.td(F.usd(s.cash, c)),
-        BX.td(F.usd2(s.avg_cost, c)), BX.td(F.usd2(s.last_price, c)));
+        BX.td(F.usd2(s.avg_cost, c)), BX.td(F.usd2(s.last_price, c)), BX.td(s.holdings || '—', 'wrap'));
       return tr;
     }));
   });
@@ -591,13 +677,11 @@ window.BX = (function () {
     if (f === 'indicator') return BX.td(v == null ? '—' : v.toFixed(1));
     return BX.td(v == null ? '—' : String(v));
   };
-  const fieldsOf = (tb) => [...tb.closest('table').querySelectorAll('th[data-field]')].map((h) => h.dataset.field);
-
   dash.draw('st-yrtable', (tb) => {
-    const tab = BX.sidOf(tb), cur = BX.curOf(tab);
+    const tab = BX.sidOf(tb), cur = BX.curOf(tab), t = tabRow();
     const { st, rows } = rowsFor('yearly', tab);
-    if (st !== 'ok') { tb.replaceChildren(); return; }
-    const fs = fieldsOf(tb);
+    if (st !== 'ok' || !t) { tb.replaceChildren(); return; }
+    const fs = yrCols(t).map((c) => c[0]);
     tb.replaceChildren(...BX.sorted('yearly', rows, 'year', 'asc').map((y) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(y.tab, y.year);
       tr.append(...fs.map((f) => cellFor(f, y, cur)));
@@ -606,10 +690,10 @@ window.BX = (function () {
   });
 
   dash.draw('st-trtable', (tb) => {
-    const tab = BX.sidOf(tb), cur = BX.curOf(tab);
+    const tab = BX.sidOf(tb), cur = BX.curOf(tab), t = tabRow();
     const { st, rows } = rowsFor('trades', tab);
-    if (st !== 'ok') { tb.replaceChildren(); return; }
-    const fs = fieldsOf(tb);
+    if (st !== 'ok' || !t) { tb.replaceChildren(); return; }
+    const fs = trCols(t).map((c) => c[0]);
     tb.replaceChildren(...BX.sorted('trades', rows, 'signal_date', 'desc').map((t) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(t.tab, t.signal_date);
       tr.append(...fs.map((f) => cellFor(f, t, cur)));

@@ -39,6 +39,12 @@ class Strategy:
     currency: str = "USD"          # "KRW" 면 주가를 그날 원/달러 환율로 환산해 원화로 계산
     tab: str = ""                  # 대시보드 탭 id (같은 탭의 전략들을 나란히 비교)
     sell_fracs: pd.Series | None = None   # 매도 신호일 → 그날 보유 수량 대비 매도 비율 (None 이면 매도 없음)
+    # 시총 1위 계좌(tickers=["TOP1"])만 씀: 날짜 → 그날 확정된 시총 1위 티커, 보유 종목별 매도 비율(신호일 기준)
+    leader: pd.Series | None = None
+    sell_by: dict[str, pd.Series] | None = None
+
+
+TOP1 = "TOP1"  # 매수 신호일의 확정 시총 1위를 사는 계좌. 1위가 바뀌어도 이전 1위 주식은 그대로 보유
 
 
 # ---------------------------------------------------------------- metrics
@@ -113,6 +119,100 @@ def _simulate(px: pd.DataFrame, buys: pd.DataFrame, sells: pd.Series, start, end
         rows.append({"invested": inv, "shares": sh, "value": sh * c + cash, "contrib": new,
                      "open_old": open_old, "cash": cash})
     return (pd.DataFrame(rows, index=idx), pd.DataFrame(ext, columns=["exec_date", "amount"]), sold)
+
+
+def _sell_exec(px_index: pd.DatetimeIndex, sc: pd.Series, start, end):
+    """매도 신호(신호일 → 비율)를 체결일(다음 거래일) → 비율로 옮긴다. 같은 체결일로 모이면 1 - Π(1 - f)."""
+    sc = sc[sc.index >= start]
+    sp = px_index.searchsorted(sc.index, side="right")
+    ok = sp < len(px_index)
+    keep = pd.Series(1 - sc.values[ok], index=px_index[sp[ok]]).groupby(level=0).prod()
+    out = 1 - keep
+    sig_of = pd.Series(sc.index[ok], index=px_index[sp[ok]]).groupby(level=0).first()
+    return out[out.index <= end], sig_of
+
+
+def _simulate_multi(pxs: dict[str, pd.DataFrame], cal: pd.DatetimeIndex, buys: pd.DataFrame,
+                    sells: dict[str, pd.Series], start, end):
+    """여러 종목을 한 계좌에 담는 계산 (시총 1위 계좌). _simulate 와 같은 규칙을 종목마다 적용한다.
+    - 매도: 체결일 시가에 그 종목 보유 수량의 sells[종목][체결일] 비율만큼 판다. 판 돈은 계좌 현금.
+    - 매수: buys 의 stock 을 체결일 시가에 산다. 현금을 먼저 쓰고 모자라는 만큼만 새 돈.
+    반환: (일별 표, 새 돈 흐름 표, 매도 내역, 마지막 날 보유 수량)"""
+    idx = cal[(cal >= start) & (cal <= end)]
+    op = {u: px["Open"].reindex(idx).ffill() for u, px in pxs.items()}
+    cl = {u: px["Close"].reindex(idx).ffill() for u, px in pxs.items()}
+    by_day = buys.groupby("exec_date") if len(buys) else None
+    days = set(buys["exec_date"]) if len(buys) else set()
+    sh = {u: 0.0 for u in pxs}
+    cash = inv = 0.0
+    rows, ext, sold = [], [], []
+    for d in idx:
+        open_old = sum(q * float(op[u][d]) for u, q in sh.items() if q) + cash
+        for u, q in sh.items():
+            f = float(sells.get(u, pd.Series(dtype=float)).get(d, 0.0))
+            if f > 0 and q > 0:
+                o = float(op[u][d])
+                x = q * min(f, 1.0)
+                sh[u] -= x
+                cash += x * o
+                sold.append({"exec_date": d, "stock": u, "price": o, "shares": x, "amount": x * o, "frac": f})
+        new = 0.0
+        if d in days:
+            for _, b in by_day.get_group(d).iterrows():
+                a = float(b["amount"])
+                use = min(cash, a)
+                cash -= use
+                new += a - use
+                sh[b["stock"]] += a / float(op[b["stock"]][d])
+            if new > 0:
+                ext.append({"exec_date": d, "amount": new})
+        inv += new
+        value = sum(q * float(cl[u][d]) for u, q in sh.items() if q) + cash
+        rows.append({"invested": inv, "shares": 0.0, "value": value, "contrib": new, "open_old": open_old, "cash": cash})
+    return pd.DataFrame(rows, index=idx), pd.DataFrame(ext, columns=["exec_date", "amount"]), sold, sh
+
+
+def _top1_account(s, prices, sig, end, pending):
+    """시총 1위 계좌: 신호일마다 그날 확정 1위를 사고, 이전 1위 주식은 계속 보유한다.
+    월 적립 비교도 같은 규칙(매월 첫 거래일, 전 거래일에 확정된 1위)으로 산다."""
+    pxs = {u: px for u, px in prices.items() if u != TOP1}
+    cal = pd.DatetimeIndex(sorted(set().union(*[px.index for px in pxs.values()])))
+    cal = cal[cal <= end]
+    pos = cal.searchsorted(sig, side="right")
+    rows = []
+    for sd, p in zip(sig, pos):
+        if p >= len(cal):
+            pending.append(sd.strftime("%Y-%m-%d"))
+            continue
+        u = s.leader.asof(sd)
+        price = float(pxs[u].at[cal[p], "Open"])
+        rows.append({"signal_date": sd, "exec_date": cal[p], "ticker": TOP1, "stock": u,
+                     "price": price, "amount": s.amount, "shares": s.amount / price})
+    buys = pd.DataFrame(rows, columns=["signal_date", "exec_date", "ticker", "stock", "price", "amount", "shares"])
+    sells, sig_of = {}, {}
+    for u, sc in (s.sell_by or {}).items():
+        if u in pxs:
+            sells[u], sig_of[u] = _sell_exec(pxs[u].index, sc, s.start, end)
+    daily, ext, sold, held = _simulate_multi(pxs, cal, buys, sells, s.start, end)
+    for x in sold:
+        x.update(ticker=TOP1, signal_date=sig_of[x["stock"]][x["exec_date"]])
+    return cal, rows, buys, daily, ext, sold, held, pxs
+
+
+def _top1_dca(s, pxs, cal, total, end):
+    idx = cal[(cal >= s.start) & (cal <= end)]
+    firsts = pd.Series(idx, index=idx).groupby(idx.to_period("M")).first()
+    per = total / len(firsts) if len(firsts) else 0
+    rows = []
+    for d in firsts.values:
+        d = pd.Timestamp(d)
+        i = cal.get_loc(d)
+        u = s.leader.asof(cal[i - 1] if i > 0 else d)  # 전 거래일 장 마감에 확정된 1위
+        o = float(pxs[u].at[d, "Open"])
+        rows.append({"exec_date": d, "stock": u, "amount": per, "shares": per / o})
+    buys = pd.DataFrame(rows, columns=["exec_date", "stock", "amount", "shares"])
+    daily, _, _, _ = _simulate_multi(pxs, cal, buys, {}, s.start, end)
+    return buys, daily
 
 
 def twr_index(d: pd.DataFrame) -> pd.Series:
@@ -191,12 +291,34 @@ def _monthly_dca(px: pd.DataFrame, total: float, start, end) -> pd.DataFrame:
 # ---------------------------------------------------------------- run
 def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
     s = strategy
-    end = min(prices[t].index[-1] for t in s.tickers)
+    end = min(px.index[-1] for t, px in prices.items() if t in s.tickers or TOP1 in s.tickers)
     sig = s.signal_dates[(s.signal_dates >= s.start)].sort_values()
 
     per_ticker, daily_by_t, dca_by_t, trades, pending = [], {}, {}, [], []
     ext_all, sells_out = [], []
+    dca_buys_by_t = {}
     for t in s.tickers:
+        if t == TOP1:
+            cal, rows, buys, daily, ext, sold, held, pxs = _top1_account(s, prices, sig, end, pending)
+            sells_out += sold
+            ext_all.append(ext)
+            info = _summary(ext, daily, end)
+            dca_buys, dca_daily = _top1_dca(s, pxs, cal, info["invested"], end)
+            dca = _summary(dca_buys, dca_daily, end) if info["invested"] else {}
+            per_ticker.append({
+                "ticker": t, "n_buys": len(buys), "shares": 0.0,
+                "n_sells": len(sold), "cash": float(daily["cash"].iloc[-1]),
+                "sold_total": sum(x["amount"] for x in sold), "avg_cost": None, "last_price": None,
+                "holdings": [{"stock": u, "shares": q, "value": q * float(pxs[u]["Close"].asof(end))}
+                             for u, q in held.items() if q > 1e-12],
+                "bought": buys.groupby("stock")["amount"].sum().to_dict() if len(buys) else {},
+                **info,
+                "dca_value": dca.get("value"), "dca_ret": dca.get("ret"), "dca_xirr": dca.get("xirr"),
+                "dca_mdd": dca.get("mdd"),
+            })
+            daily_by_t[t], dca_by_t[t], dca_buys_by_t[t] = daily, dca_daily, dca_buys
+            trades += rows
+            continue
         px = prices[t]
         pos = px.index.searchsorted(sig, side="right")  # 신호일 다음 거래일
         rows = []
@@ -228,6 +350,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
         info = _summary(ext, daily, end)
 
         dca_buys = _monthly_dca(px, info["invested"], s.start, end)
+        dca_buys_by_t[t] = dca_buys
         dca_daily = _daily(px, dca_buys, s.start, end)
         dca = _summary(dca_buys, dca_daily, end) if info["invested"] else {}
 
@@ -262,8 +385,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
     all_ext = pd.concat(ext_all) if ext_all else pd.DataFrame(columns=["exec_date", "amount"])
     total = _summary(all_ext, port.assign(shares=0), end)
     nav, dca_nav = twr_index(port), twr_index(dca_port)
-    dca_all = pd.concat([_monthly_dca(prices[t], pt["invested"], s.start, end) for t, pt in
-                         zip(s.tickers, per_ticker)]) if total["invested"] else pd.DataFrame()
+    dca_all = pd.concat([dca_buys_by_t[t] for t in s.tickers]) if total["invested"] else pd.DataFrame()
     dca_total = _summary(dca_all, dca_port, end) if total["invested"] else {}
 
     # 연도별
@@ -306,7 +428,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
 
     trades_out = sorted(
         ({"signal_date": x["signal_date"].strftime("%Y-%m-%d"), "exec_date": x["exec_date"].strftime("%Y-%m-%d"),
-          "ticker": x["ticker"], "price": round(x["price"], 4), "amount": x["amount"],
+          "ticker": x["ticker"], "stock": x.get("stock", x["ticker"]), "price": round(x["price"], 4), "amount": x["amount"],
           "shares": round(x["shares"], 6),
           "indicator": r(s.indicator.series.get(x["signal_date"])) if s.indicator is not None else None}
          for x in trades), key=lambda z: (z["exec_date"], s.tickers.index(z["ticker"])))
@@ -334,7 +456,7 @@ def run(strategy: Strategy, prices: dict[str, pd.DataFrame]) -> dict:
         "yearly": [{k: (r(v) if isinstance(v, float) else v) for k, v in y.items()} for y in yearly],
         "trades": trades_out,
         "sells": [{"signal_date": x["signal_date"].strftime("%Y-%m-%d"), "exec_date": x["exec_date"].strftime("%Y-%m-%d"),
-                   "ticker": x["ticker"], "price": round(x["price"], 4), "shares": round(x["shares"], 6),
+                   "ticker": x["ticker"], "stock": x.get("stock", x["ticker"]), "price": round(x["price"], 4), "shares": round(x["shares"], 6),
                    "amount": round(x["amount"], 2), "frac": round(x["frac"], 6),
                    "indicator": r(s.indicator.series.get(x["signal_date"])) if s.indicator is not None else None}
                   for x in sells_out],
