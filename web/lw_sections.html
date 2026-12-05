@@ -1,0 +1,91 @@
+  <!-- 래리 윌리엄스: 전액 회전(bt/trade_engine.py) 결과. 규칙은 dash.params().lw, 종목은 dash.params().lwt 로 고른다. -->
+  <section id="lw" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>래리 윌리엄스 단기 매매 규칙</h2>
+      <p class="muted">2020년부터 $10,000로 시작해 신호가 나올 때마다 계좌 전액으로 사고 전액을 팔았습니다(복리, 거래당 0.05% 비용). 종목마다 따로 계산했고, 같은 종목을 그냥 들고 있던 경우(매수 보유)와 비교합니다.</p>
+    </div>
+
+    <section id="lw-all" class="stack-md">
+      <h3>규칙별 연복리 한눈에</h3>
+      <p class="muted">칸 안의 위 숫자는 연복리(CAGR), 아래는 MDD(최대 낙폭)입니다. 매수 보유보다 연복리가 높으면 초록색입니다. 규칙 이름을 누르면 아래에 자세히 나옵니다.</p>
+      <div class="tablewrap" style="max-height:none">
+        <table class="lwgrid"><thead data-draw="lw-grid-head" data-source="lw_summary"></thead><tbody data-draw="lw-grid" data-source="lw_summary"></tbody></table>
+      </div>
+    </section>
+
+    <div class="stack-sm">
+      <h3 class="sub">규칙 고르기</h3>
+      <div class="lwchips" data-draw="lw-chips" data-source="lw_tabs"></div>
+    </div>
+
+    <div class="stack-sm">
+      <h2 data-draw="lw-text" data-field="title" data-source="lw_tabs">—</h2>
+      <p class="lead" data-draw="lw-text" data-field="summary" data-source="lw_tabs">—</p>
+    </div>
+
+    <section id="lw-compare" class="stack-md">
+      <h3>종목별 결과</h3>
+      <p class="muted">승률과 평균 거래는 비용을 뺀 값입니다. "시장에 있던 날"은 하루라도 들고 있던 거래일의 비율입니다. 열 이름을 누르면 정렬됩니다.</p>
+      <div class="tablewrap">
+        <table data-sort-table="lw_summary">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="final">최종 금액</th><th data-field="cagr_pct">연복리</th><th data-field="bh_cagr_pct">보유 연복리</th>
+            <th data-field="mdd_pct">MDD</th><th data-field="bh_mdd_pct">보유 MDD</th><th data-field="calmar">칼마</th><th data-field="bh_calmar">보유 칼마</th>
+            <th data-field="n_trades">거래 수</th><th data-field="win_pct">승률</th><th data-field="avg_trade_pct">평균 거래</th><th data-field="exposure_pct">시장에 있던 날</th>
+          </tr></thead>
+          <tbody data-draw="lw-table" data-source="lw_summary"></tbody>
+        </table>
+      </div>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">연복리: 전략(색) vs 매수 보유(회색)</h3><div class="bars" data-draw="lw-bars" data-field="cagr_pct" data-source="lw_summary"></div></div>
+        <div class="stack-sm"><h3 class="sub">MDD: 전략(색) vs 매수 보유(회색)</h3><div class="bars" data-draw="lw-bars" data-field="mdd_pct" data-source="lw_summary"></div></div>
+      </div>
+    </section>
+
+    <section id="lw-one" class="stack-md">
+      <h3>종목 하나 자세히</h3>
+      <div class="lwchips" data-draw="lw-tchips" data-source="lw_summary"></div>
+      <div class="cards" data-draw="lw-cards" data-source="lw_summary"></div>
+      <div class="stack-sm">
+        <h3 class="sub">평가액 ($10,000 시작, 로그 눈금)</h3>
+        <ul class="legend"><li><span class="sw s0"></span>전략</li><li><span class="sw muted"></span>매수 보유</li></ul>
+        <div class="chart" data-draw="lw-eq" data-source="lw_equity"></div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">고점 대비 하락폭</h3>
+        <div class="chart short" data-draw="lw-dd" data-source="lw_equity"></div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">연도별 수익률</h3>
+        <div class="tablewrap" style="max-height:none">
+          <table><thead><tr><th>연도</th><th>전략</th><th>매수 보유</th><th>차이(%p)</th><th>거래 수</th></tr></thead>
+          <tbody data-draw="lw-years" data-source="lw_yearly"></tbody></table>
+        </div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">거래 목록 (최근 순)</h3>
+        <p class="muted" data-draw="lw-trsum" data-source="lw_trades">—</p>
+        <div class="tablewrap">
+          <table><thead><tr><th>산 날</th><th>산 값</th><th>판 날</th><th>판 값</th><th>수익률</th></tr></thead>
+          <tbody data-draw="lw-trades" data-source="lw_trades"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <details id="lw-rules" open>
+      <summary>이 규칙의 매수·매도 조건</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)" data-draw="lw-rules" data-source="lw_tabs"></ul>
+    </details>
+    <details id="lw-notes">
+      <summary>계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>일봉(하루 시가·고가·저가·종가)만 씁니다. 장중에 어떤 순서로 움직였는지 모르므로, 기준가에 닿은 날은 그 값에 샀다고 봅니다. 실제로는 체결이 더 나쁠 수 있습니다.</li>
+        <li>평가액과 MDD는 매일 종가 기준입니다. 같은 날 사고파는 규칙(요일·우프스)은 장중 낙폭이 MDD에 잡히지 않습니다.</li>
+        <li>스매시 데이는 사용자 선택대로 손절 없이 "시가가 산 값보다 높은 첫날"에만 팝니다. 그래서 승률이 아주 높게 나오지만, 못 빠져나온 채 길게 물리는 거래가 MDD로 드러납니다.</li>
+        <li>요일 효과는 다섯 요일을 모두 계산했습니다. 결과를 보고 좋은 요일만 고르면 과거에 끼워 맞추는 셈이 되니 주의하세요.</li>
+        <li>매수 보유는 첫 거래일 시가에 같은 비용(0.05%)으로 사서 끝까지 들고 있던 값입니다.</li>
+        <li>세금, 공매도, 레버리지 이자(ETF 보수는 가격에 반영됨)는 따로 넣지 않았습니다. 주가는 야후 파이낸스 수정주가입니다.</li>
+        <li>규칙의 출처와 근거 수준은 "자료" 탭의 래리 윌리엄스 정리를 보세요.</li>
+      </ul>
+    </details>
+  </section>

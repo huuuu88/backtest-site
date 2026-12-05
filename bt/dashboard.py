@@ -195,15 +195,21 @@ def _code_meta(files: list[str]) -> list[dict]:
     return [{"label": f, "value": (ROOT / f).read_text(encoding="utf-8"), "type": "code", "lang": "python"} for f in files]
 
 
-def write_dashboard(strategies, results, ctx, built_at: str, market: dict | None = None) -> Path:
-    """market: 시장 통계 데이터셋 {이름: (rows, 설명)} (stats/market.py, 홀짝 해·월별·선거 탭)."""
+def write_dashboard(strategies, results, ctx, built_at: str, market: dict | None = None, lw: list | None = None) -> Path:
+    """market: 시장 통계 데이터셋 {이름: (rows, 설명)} (stats/market.py, 홀짝 해·월별·선거 탭).
+    lw: 래리 윌리엄스 전액 회전 결과 (strategies/larry_williams.run_all) → lw_* 데이터와 탭."""
+    from bt import lw_dashboard
     rows = build_rows(strategies, results, ctx)
+    if lw:
+        market = dict(market or {})
+        market.update({k: (v, lw_dashboard.NOTES[k]) for k, v in lw_dashboard.build_rows(lw).items()})
     extra = [f"strategies/{p.name}" for p in (ROOT / "strategies").glob("*.py") if p.name != "__init__.py"]
     metas = {name: _meta(extra, NOTES[name]) for name in rows}
     for name, (rr, note) in (market or {}).items():
         rows[name] = rr
-        src = "stats/top_cap.py" if name.startswith("top_") else "stats/market.py"
-        metas[name] = [{"label": "설명", "value": note}] + _code_meta([src, "bt/data.py", "build.py"])
+        src = (["strategies/larry_williams.py", "bt/trade_engine.py"] if name.startswith("lw_")
+               else ["stats/top_cap.py" if name.startswith("top_") else "stats/market.py"])
+        metas[name] = [{"label": "설명", "value": note}] + _code_meta(src + ["bt/data.py", "build.py"])
     (OUT / "data").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "data").glob("*.json"):
         if old.stem not in rows:
@@ -212,5 +218,8 @@ def write_dashboard(strategies, results, ctx, built_at: str, market: dict | None
         payload = {"rows": rr, "meta": metas[name] + [{"label": "생성 시각", "value": built_at}]}
         (OUT / "data" / f"{name}.json").write_text(json.dumps(payload, ensure_ascii=False, allow_nan=False),
                                                     encoding="utf-8")
-    (OUT / "index.html").write_text(render_page(strategies, results), encoding="utf-8")
+    page = render_page(strategies, results)
+    if lw:
+        page = lw_dashboard.add_to_page(page, lw)
+    (OUT / "index.html").write_text(page, encoding="utf-8")
     return OUT

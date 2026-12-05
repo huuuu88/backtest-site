@@ -86,13 +86,14 @@
   <nav class="tabs" role="tablist" aria-label="탭 선택">
     <button type="button" role="tab" data-tab="home" aria-selected="true">홈</button>
     <button type="button" role="tab" data-tab="overview" aria-selected="false">전체 비교</button>
-    <button type="button" role="tab" data-tab="fg-extreme-fear-daily" aria-selected="false">매일 매수</button>
-    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell5" aria-selected="false">매수 + 단계 매도 5%</button>
-    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-ath" aria-selected="false">매수 + 신고가 매도</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily" aria-selected="false">공탐지수 매일 매수</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-sell5" aria-selected="false">공탐지수 매수 + 단계 매도 5%</button>
+    <button type="button" role="tab" data-tab="fg-extreme-fear-daily-ath" aria-selected="false">공탐지수 매수 + 신고가 매도</button>
     <button type="button" role="tab" data-tab="vix-cross20-sell5" aria-selected="false">VIX 20 돌파 매수 + 단계 매도 5%</button>
     <button type="button" role="tab" data-tab="vix-cross20-ath" aria-selected="false">VIX 20 돌파 매수 + 신고가 매도</button>
     <button type="button" role="tab" data-tab="vix-cross30-sell5" aria-selected="false">VIX 30 돌파 매수 + 단계 매도 5%</button>
     <button type="button" role="tab" data-tab="vix-cross30-ath" aria-selected="false">VIX 30 돌파 매수 + 신고가 매도</button>
+    <button type="button" role="tab" data-tab="lw" aria-selected="false">래리 윌리엄스</button>
     <button type="button" role="tab" data-tab="parity" aria-selected="false">홀수·짝수 해</button>
     <button type="button" role="tab" data-tab="months" aria-selected="false">월별 수익률</button>
     <button type="button" role="tab" data-tab="elections" aria-selected="false">선거 전후</button>
@@ -111,19 +112,19 @@
           <span class="go">눌러서 보기 →</span>
         </button>
         <button type="button" class="card homecard" data-go="fg-extreme-fear-daily">
-          <span class="ttl">매일 매수</span>
+          <span class="ttl">공탐지수 매일 매수</span>
           <span class="lab">종목별 연환산 수익률 · MDD</span>
           <span class="rows" data-draw="home-st" data-tab="fg-extreme-fear-daily" data-source="strategies"></span>
           <span class="go">눌러서 보기 →</span>
         </button>
         <button type="button" class="card homecard" data-go="fg-extreme-fear-daily-sell5">
-          <span class="ttl">매수 + 단계 매도 5%</span>
+          <span class="ttl">공탐지수 매수 + 단계 매도 5%</span>
           <span class="lab">종목별 연환산 수익률 · MDD</span>
           <span class="rows" data-draw="home-st" data-tab="fg-extreme-fear-daily-sell5" data-source="strategies"></span>
           <span class="go">눌러서 보기 →</span>
         </button>
         <button type="button" class="card homecard" data-go="fg-extreme-fear-daily-ath">
-          <span class="ttl">매수 + 신고가 매도</span>
+          <span class="ttl">공탐지수 매수 + 신고가 매도</span>
           <span class="lab">종목별 연환산 수익률 · MDD</span>
           <span class="rows" data-draw="home-st" data-tab="fg-extreme-fear-daily-ath" data-source="strategies"></span>
           <span class="go">눌러서 보기 →</span>
@@ -150,6 +151,48 @@
           <span class="ttl">VIX 30 돌파 매수 + 신고가 매도</span>
           <span class="lab">종목별 연환산 수익률 · MDD</span>
           <span class="rows" data-draw="home-st" data-tab="vix-cross30-ath" data-source="strategies"></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+      </div>
+    </section>
+    <section id="home-lw" class="stack-md">
+      <h2>래리 윌리엄스 단기 매매</h2>
+      <p class="muted">2020년부터 $10,000로 시작해 신호마다 계좌 전액을 사고판 결과입니다(거래당 0.05% 비용). 연복리는 CAGR, 비교는 같은 종목을 그냥 들고 있었을 때입니다.</p>
+      <div class="homegrid">
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-volbreak">
+          <span class="ttl">변동성 돌파</span>
+          <span class="lab">연복리 · 전략 / 매수 보유</span>
+          <span class="rows"><span class="kv"><span class="k">SPY</span><span>-5.2% / +14.0%</span></span><span class="kv"><span class="k">SSO</span><span>+6.7% / +19.2%</span></span><span class="kv"><span class="k">UPRO</span><span>+11.5% / +20.2%</span></span><span class="kv"><span class="k">QQQ</span><span>-0.9% / +18.2%</span></span><span class="kv"><span class="k">QLD</span><span>+14.2% / +25.2%</span></span><span class="kv"><span class="k">TQQQ</span><span>+23.6% / +25.0%</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-oops">
+          <span class="ttl">우프스</span>
+          <span class="lab">연복리 · 전략 / 매수 보유</span>
+          <span class="rows"><span class="kv"><span class="k">SPY</span><span>-5.7% / +14.0%</span></span><span class="kv"><span class="k">SSO</span><span>-3.0% / +19.2%</span></span><span class="kv"><span class="k">UPRO</span><span>-4.1% / +20.2%</span></span><span class="kv"><span class="k">QQQ</span><span>-3.1% / +18.2%</span></span><span class="kv"><span class="k">QLD</span><span>-1.5% / +25.2%</span></span><span class="kv"><span class="k">TQQQ</span><span>-2.5% / +25.0%</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-smash">
+          <span class="ttl">스매시 데이</span>
+          <span class="lab">연복리 · 전략 / 매수 보유</span>
+          <span class="rows"><span class="kv"><span class="k">SPY</span><span>+6.6% / +14.0%</span></span><span class="kv"><span class="k">SSO</span><span>+14.6% / +19.2%</span></span><span class="kv"><span class="k">UPRO</span><span>+22.0% / +20.2%</span></span><span class="kv"><span class="k">QQQ</span><span>+9.6% / +18.2%</span></span><span class="kv"><span class="k">QLD</span><span>+22.5% / +25.2%</span></span><span class="kv"><span class="k">TQQQ</span><span>+31.9% / +25.0%</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-tom">
+          <span class="ttl">월말·월초</span>
+          <span class="lab">연복리 · 전략 / 매수 보유</span>
+          <span class="rows"><span class="kv"><span class="k">SPY</span><span>+6.6% / +14.0%</span></span><span class="kv"><span class="k">SSO</span><span>+12.1% / +19.2%</span></span><span class="kv"><span class="k">UPRO</span><span>+16.6% / +20.2%</span></span><span class="kv"><span class="k">QQQ</span><span>+8.4% / +18.2%</span></span><span class="kv"><span class="k">QLD</span><span>+14.9% / +25.2%</span></span><span class="kv"><span class="k">TQQQ</span><span>+19.8% / +25.0%</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-wr">
+          <span class="ttl">%R 반전</span>
+          <span class="lab">연복리 · 전략 / 매수 보유</span>
+          <span class="rows"><span class="kv"><span class="k">SPY</span><span>+1.7% / +14.0%</span></span><span class="kv"><span class="k">SSO</span><span>-2.2% / +19.2%</span></span><span class="kv"><span class="k">UPRO</span><span>-7.3% / +20.2%</span></span><span class="kv"><span class="k">QQQ</span><span>-0.9% / +18.2%</span></span><span class="kv"><span class="k">QLD</span><span>-6.1% / +25.2%</span></span><span class="kv"><span class="k">TQQQ</span><span>-14.4% / +25.0%</span></span></span>
+          <span class="go">눌러서 보기 →</span>
+        </button>
+        <button type="button" class="card homecard" data-go="lw" data-lw="lw-dow1">
+          <span class="ttl">요일 효과 (월~금)</span>
+          <span class="lab">요일별 연복리 · SPY / TQQQ</span>
+          <span class="rows"><span class="kv"><span class="k">월요일</span><span>+1.7% / +24.8%</span></span><span class="kv"><span class="k">화요일</span><span>-6.5% / -9.8%</span></span><span class="kv"><span class="k">수요일</span><span>-4.5% / -4.9%</span></span><span class="kv"><span class="k">목요일</span><span>-6.3% / -15.8%</span></span><span class="kv"><span class="k">금요일</span><span>-4.9% / -11.4%</span></span></span>
           <span class="go">눌러서 보기 →</span>
         </button>
       </div>
@@ -606,6 +649,98 @@
     </details>
   </section>
 
+  <!-- 래리 윌리엄스: 전액 회전(bt/trade_engine.py) 결과. 규칙은 dash.params().lw, 종목은 dash.params().lwt 로 고른다. -->
+  <section id="lw" class="tab" role="tabpanel" hidden>
+    <div class="stack-sm">
+      <h2>래리 윌리엄스 단기 매매 규칙</h2>
+      <p class="muted">2020년부터 $10,000로 시작해 신호가 나올 때마다 계좌 전액으로 사고 전액을 팔았습니다(복리, 거래당 0.05% 비용). 종목마다 따로 계산했고, 같은 종목을 그냥 들고 있던 경우(매수 보유)와 비교합니다.</p>
+    </div>
+
+    <section id="lw-all" class="stack-md">
+      <h3>규칙별 연복리 한눈에</h3>
+      <p class="muted">칸 안의 위 숫자는 연복리(CAGR), 아래는 MDD(최대 낙폭)입니다. 매수 보유보다 연복리가 높으면 초록색입니다. 규칙 이름을 누르면 아래에 자세히 나옵니다.</p>
+      <div class="tablewrap" style="max-height:none">
+        <table class="lwgrid"><thead data-draw="lw-grid-head" data-source="lw_summary"></thead><tbody data-draw="lw-grid" data-source="lw_summary"></tbody></table>
+      </div>
+    </section>
+
+    <div class="stack-sm">
+      <h3 class="sub">규칙 고르기</h3>
+      <div class="lwchips" data-draw="lw-chips" data-source="lw_tabs"></div>
+    </div>
+
+    <div class="stack-sm">
+      <h2 data-draw="lw-text" data-field="title" data-source="lw_tabs">—</h2>
+      <p class="lead" data-draw="lw-text" data-field="summary" data-source="lw_tabs">—</p>
+    </div>
+
+    <section id="lw-compare" class="stack-md">
+      <h3>종목별 결과</h3>
+      <p class="muted">승률과 평균 거래는 비용을 뺀 값입니다. "시장에 있던 날"은 하루라도 들고 있던 거래일의 비율입니다. 열 이름을 누르면 정렬됩니다.</p>
+      <div class="tablewrap">
+        <table data-sort-table="lw_summary">
+          <thead><tr>
+            <th data-field="ticker">종목</th><th data-field="final">최종 금액</th><th data-field="cagr_pct">연복리</th><th data-field="bh_cagr_pct">보유 연복리</th>
+            <th data-field="mdd_pct">MDD</th><th data-field="bh_mdd_pct">보유 MDD</th><th data-field="calmar">칼마</th><th data-field="bh_calmar">보유 칼마</th>
+            <th data-field="n_trades">거래 수</th><th data-field="win_pct">승률</th><th data-field="avg_trade_pct">평균 거래</th><th data-field="exposure_pct">시장에 있던 날</th>
+          </tr></thead>
+          <tbody data-draw="lw-table" data-source="lw_summary"></tbody>
+        </table>
+      </div>
+      <div class="row2">
+        <div class="stack-sm"><h3 class="sub">연복리: 전략(색) vs 매수 보유(회색)</h3><div class="bars" data-draw="lw-bars" data-field="cagr_pct" data-source="lw_summary"></div></div>
+        <div class="stack-sm"><h3 class="sub">MDD: 전략(색) vs 매수 보유(회색)</h3><div class="bars" data-draw="lw-bars" data-field="mdd_pct" data-source="lw_summary"></div></div>
+      </div>
+    </section>
+
+    <section id="lw-one" class="stack-md">
+      <h3>종목 하나 자세히</h3>
+      <div class="lwchips" data-draw="lw-tchips" data-source="lw_summary"></div>
+      <div class="cards" data-draw="lw-cards" data-source="lw_summary"></div>
+      <div class="stack-sm">
+        <h3 class="sub">평가액 ($10,000 시작, 로그 눈금)</h3>
+        <ul class="legend"><li><span class="sw s0"></span>전략</li><li><span class="sw muted"></span>매수 보유</li></ul>
+        <div class="chart" data-draw="lw-eq" data-source="lw_equity"></div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">고점 대비 하락폭</h3>
+        <div class="chart short" data-draw="lw-dd" data-source="lw_equity"></div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">연도별 수익률</h3>
+        <div class="tablewrap" style="max-height:none">
+          <table><thead><tr><th>연도</th><th>전략</th><th>매수 보유</th><th>차이(%p)</th><th>거래 수</th></tr></thead>
+          <tbody data-draw="lw-years" data-source="lw_yearly"></tbody></table>
+        </div>
+      </div>
+      <div class="stack-sm">
+        <h3 class="sub">거래 목록 (최근 순)</h3>
+        <p class="muted" data-draw="lw-trsum" data-source="lw_trades">—</p>
+        <div class="tablewrap">
+          <table><thead><tr><th>산 날</th><th>산 값</th><th>판 날</th><th>판 값</th><th>수익률</th></tr></thead>
+          <tbody data-draw="lw-trades" data-source="lw_trades"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <details id="lw-rules" open>
+      <summary>이 규칙의 매수·매도 조건</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)" data-draw="lw-rules" data-source="lw_tabs"></ul>
+    </details>
+    <details id="lw-notes">
+      <summary>계산 방식과 주의할 점</summary>
+      <ul class="caveats" style="margin-top:var(--cds-gap-md)">
+        <li>일봉(하루 시가·고가·저가·종가)만 씁니다. 장중에 어떤 순서로 움직였는지 모르므로, 기준가에 닿은 날은 그 값에 샀다고 봅니다. 실제로는 체결이 더 나쁠 수 있습니다.</li>
+        <li>평가액과 MDD는 매일 종가 기준입니다. 같은 날 사고파는 규칙(요일·우프스)은 장중 낙폭이 MDD에 잡히지 않습니다.</li>
+        <li>스매시 데이는 사용자 선택대로 손절 없이 "시가가 산 값보다 높은 첫날"에만 팝니다. 그래서 승률이 아주 높게 나오지만, 못 빠져나온 채 길게 물리는 거래가 MDD로 드러납니다.</li>
+        <li>요일 효과는 다섯 요일을 모두 계산했습니다. 결과를 보고 좋은 요일만 고르면 과거에 끼워 맞추는 셈이 되니 주의하세요.</li>
+        <li>매수 보유는 첫 거래일 시가에 같은 비용(0.05%)으로 사서 끝까지 들고 있던 값입니다.</li>
+        <li>세금, 공매도, 레버리지 이자(ETF 보수는 가격에 반영됨)는 따로 넣지 않았습니다. 주가는 야후 파이낸스 수정주가입니다.</li>
+        <li>규칙의 출처와 근거 수준은 "자료" 탭의 래리 윌리엄스 정리를 보세요.</li>
+      </ul>
+    </details>
+  </section>
+
   <details id="notes">
     <summary>백테스트 계산 방식과 주의할 점</summary>
     <ul class="caveats" style="margin-top:var(--cds-gap-md)">
@@ -829,7 +964,7 @@ window.BX = (function () {
       BX.sort[key] = { field: f, dir: cur && cur.field === f && cur.dir === 'desc' ? 'asc' : 'desc' };
       document.querySelectorAll(`.bx table[data-sort-table="${key}"] th`).forEach((h) =>
         h.setAttribute('aria-sort', h.dataset.field === f ? (BX.sort[key].dir === 'asc' ? 'ascending' : 'descending') : 'none'));
-      dash.draw({ strategies: 'ov-table', compare: 'st-compare', yearly: 'st-yrtable', trades: 'st-trtable' }[key] || 'mk-tbl');
+      dash.draw({ strategies: 'ov-table', compare: 'st-compare', yearly: 'st-yrtable', trades: 'st-trtable', lw_summary: 'lw-table' }[key] || 'mk-tbl');
     });
   });
   // 홈의 칸, 전체 목록의 전략 이름: 누르면 그 탭으로
@@ -1368,6 +1503,144 @@ window.BX = (function () {
     tb.replaceChildren(...rows.map((row) => {
       const tr = document.createElement('tr'); tr.dataset.key = encKey(...keys.map((k) => row[k]));
       tr.append(...fs.map((f) => cell(f, row)));
+      return tr;
+    }));
+  });
+})();
+</script>
+
+<style>
+.bx .lwchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bx .lwchips button { font: inherit; font-size: var(--cds-font-size-caption); background: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.bx .lwchips button[aria-pressed="true"] { color: var(--color-bg); background: var(--color-fg); border-color: var(--color-fg); }
+.bx table.lwgrid td { line-height: 1.3; }
+.bx table.lwgrid td .m { display: block; font-size: 0.85em; color: var(--color-fg-muted); }
+.bx table.lwgrid tr.bh td { background: var(--color-panel); }
+.bx table.lwgrid th { cursor: auto; }
+.bx table.lwgrid td:first-child .linkbtn { white-space: nowrap; }
+</style>
+<script>
+/* 래리 윌리엄스 탭 (lw_* 데이터) */
+(function () {
+  const F = BX.fmt;
+  const MUTED = 'var(--cds-chart-muted)';
+  const TICKERS = ['SPY', 'SSO', 'UPRO', 'QQQ', 'QLD', 'TQQQ'];
+  const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+  const cur = () => (dash.params() || {}).lw || 'lw-volbreak';
+  const curT = () => (dash.params() || {}).lwt || 'TQQQ';
+  const rows = (id, f) => { const r = dash.data(id); return { st: r.status, rows: r.status === 'ok' ? r.data.filter(f) : [] }; };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const tone = (v) => BX.toneCls(v);
+
+  // 홈 칸·규칙 이름을 누르면 그 규칙으로
+  document.querySelector('.bx').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-lw]'); if (b) dash.setParams({ lw: b.dataset.lw });
+    const t = ev.target.closest('[data-lwt]'); if (t) dash.setParams({ lwt: t.dataset.lwt });
+  });
+
+  dash.draw('lw-grid-head', (h) => {
+    const tr = el('tr'); tr.append(el('th', '규칙'), ...TICKERS.map((t) => el('th', t))); h.replaceChildren(tr);
+  });
+  dash.draw('lw-grid', (tb) => {
+    const r = dash.data('lw_summary'); if (r.status !== 'ok') { fail(tb, r.status); return; }
+    const order = [], by = {};
+    for (const s of r.data) { if (!by[s.id]) { by[s.id] = {}; order.push(s.id); } by[s.id][s.ticker] = s; }
+    const cell = (v, m, cls) => { const c = el('td', null, cls); c.append(el('span', F.pct(v)), el('span', 'MDD ' + F.pct(m), 'm')); return c; };
+    const out = order.map((id) => {
+      const tr = el('tr'); const first = by[id][TICKERS[0]];
+      const c0 = el('td'); const b = el('button', first.short, 'linkbtn'); b.type = 'button'; b.dataset.lw = id; c0.append(b);
+      tr.append(c0, ...TICKERS.map((t) => { const s = by[id][t]; return s ? cell(s.cagr_pct, s.mdd_pct, s.cagr_pct > s.bh_cagr_pct ? 'good' : '') : el('td', '—'); }));
+      if (id === cur()) tr.style.fontWeight = '600';
+      return tr;
+    });
+    const bh = el('tr', null, 'bh'); bh.append(el('td', '매수 보유'), ...TICKERS.map((t) => { const s = by[order[0]][t]; return cell(s.bh_cagr_pct, s.bh_mdd_pct); }));
+    tb.replaceChildren(...out, bh);
+  });
+
+  dash.draw('lw-chips', (box) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(box, r.status); return; }
+    box.replaceChildren(...r.data.map((t) => { const b = el('button', t.short); b.type = 'button'; b.dataset.lw = t.id; b.setAttribute('aria-pressed', String(t.id === cur())); return b; }));
+  });
+  dash.draw('lw-tchips', (box) => {
+    box.replaceChildren(...TICKERS.map((t) => { const b = el('button', t); b.type = 'button'; b.dataset.lwt = t; b.setAttribute('aria-pressed', String(t === curT())); return b; }));
+  });
+  dash.draw('lw-text', (e) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(e, r.status); return; }
+    const t = r.data.find((x) => x.id === cur()); e.textContent = t ? t[e.dataset.field] : '—';
+  });
+  dash.draw('lw-rules', (ul) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(ul, r.status); return; }
+    const t = r.data.find((x) => x.id === cur());
+    ul.replaceChildren(...(t ? t.rules : []).map((x) => { const li = el('li'); li.append(el('b', x.k + ': '), document.createTextNode(x.v)); return li; }));
+  });
+
+  dash.draw('lw-table', (tb) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...BX.sorted('lw_summary', rr, 'cagr_pct', 'desc').map((s) => {
+      const tr = el('tr');
+      tr.append(el('td', s.ticker), el('td', F.usd(s.final, 'USD')),
+        el('td', F.pct(s.cagr_pct), tone(s.cagr_pct)), el('td', F.pct(s.bh_cagr_pct), tone(s.bh_cagr_pct)),
+        el('td', F.pct(s.mdd_pct), 'bad'), el('td', F.pct(s.bh_mdd_pct), 'bad'),
+        el('td', F.ratio(s.calmar)), el('td', F.ratio(s.bh_calmar)), el('td', F.int(s.n_trades)),
+        el('td', s.win_pct == null ? '—' : s.win_pct.toFixed(1) + '%'),
+        el('td', s.avg_trade_pct == null ? '—' : (s.avg_trade_pct > 0 ? '+' : '') + s.avg_trade_pct.toFixed(2) + '%', tone(s.avg_trade_pct)),
+        el('td', s.exposure_pct == null ? '—' : s.exposure_pct.toFixed(0) + '%'));
+      return tr;
+    }));
+  });
+  dash.draw('lw-bars', (box) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur()); if (st !== 'ok') { fail(box, st); return; }
+    const f = box.dataset.field, bf = 'bh_' + f;
+    BX.barGroups(box, rr.map((s) => ({ name: s.ticker, bars: [
+      { label: '전략', value: s[f], color: BX.color(TICKERS.indexOf(s.ticker)) },
+      { label: '보유', value: s[bf], color: MUTED }] })), F.pct);
+  });
+  dash.draw('lw-cards', (box) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(box, st); return; }
+    const s = rr[0]; if (!s) { box.textContent = '—'; return; }
+    const card = (lab, big, sub, cls) => { const c = el('div', null, 'card'); c.append(el('span', lab, 'lab'), el('span', big, 'big num' + (cls ? ' ' + cls : '')), el('span', sub, 'lab')); return c; };
+    box.replaceChildren(
+      card('최종 금액', F.usd(s.final, 'USD'), '매수 보유 ' + F.usd(s.bh_final, 'USD')),
+      card('연복리', F.pct(s.cagr_pct), '매수 보유 ' + F.pct(s.bh_cagr_pct), tone(s.cagr_pct)),
+      card('MDD', F.pct(s.mdd_pct), (s.mdd_peak ? s.mdd_peak + ' → ' + s.mdd_trough : '') , 'bad'),
+      card('거래', F.int(s.n_trades) + '번', '승률 ' + (s.win_pct == null ? '—' : s.win_pct.toFixed(1) + '%')));
+  });
+  const eqSeries = (field) => {
+    const a = rows('lw_equity', (x) => x.id === cur() && x.ticker === curT());
+    const b = rows('lw_bh', (x) => x.ticker === curT());
+    return { st: a.st === 'ok' && b.st !== 'ok' ? b.st : a.st, series: [
+      { name: '매수 보유', color: MUTED, points: b.rows.map((x) => [BX.parse(x.date), x[field]]) },
+      { name: '전략', color: BX.color(0), points: a.rows.map((x) => [BX.parse(x.date), x[field]]) }] };
+  };
+  dash.draw('lw-eq', (box) => {
+    const { st, series } = eqSeries('value'); if (st !== 'ok') { fail(box, st); return; }
+    BX.lineChart(box, { label: '평가액', series, log: true, yFmt: (v) => d3.format('$~s')(v), tipFmt: (v) => F.usd(v, 'USD'), refLine: 10000 });
+  });
+  dash.draw('lw-dd', (box) => {
+    const { st, series } = eqSeries('dd_pct'); if (st !== 'ok') { fail(box, st); return; }
+    BX.lineChart(box, { label: '고점 대비 하락폭', series, yFmt: (v) => v.toFixed(0) + '%', tipFmt: F.pct, refLine: 0 });
+  });
+  dash.draw('lw-years', (tb) => {
+    const { st, rows: rr } = rows('lw_yearly', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...rr.map((y) => {
+      const diff = y.ret_pct == null || y.bh_pct == null ? null : y.ret_pct - y.bh_pct;
+      const tr = el('tr'); tr.append(el('td', String(y.year)), el('td', F.pct(y.ret_pct), tone(y.ret_pct)), el('td', F.pct(y.bh_pct), tone(y.bh_pct)),
+        el('td', diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1), tone(diff)), el('td', F.int(y.n_trades)));
+      return tr;
+    }));
+  });
+  dash.draw('lw-trsum', (p) => {
+    const { st, rows: rr } = rows('lw_trades', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(p, st); return; }
+    const best = rr.reduce((a, b) => (a && a.ret_pct >= b.ret_pct ? a : b), null), worst = rr.reduce((a, b) => (a && a.ret_pct <= b.ret_pct ? a : b), null);
+    const open = rr.find((x) => x.open);
+    p.textContent = `${curT()} 거래 ${rr.length}번. 가장 좋았던 거래 ${best ? F.pct(best.ret_pct) + ' (' + best.entry_date + ')' : '—'}, 가장 나빴던 거래 ${worst ? F.pct(worst.ret_pct) + ' (' + worst.entry_date + ')' : '—'}.`
+      + (open ? ` 마지막 거래는 아직 들고 있어 ${open.exit_date} 종가로 평가했습니다.` : '');
+  });
+  dash.draw('lw-trades', (tb) => {
+    const { st, rows: rr } = rows('lw_trades', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...rr.slice().reverse().map((x) => {
+      const tr = el('tr'); tr.append(el('td', x.entry_date), el('td', F.usd2(x.entry_px, 'USD')), el('td', x.open ? x.exit_date + ' (보유 중)' : x.exit_date),
+        el('td', F.usd2(x.exit_px, 'USD')), el('td', F.pct(x.ret_pct), tone(x.ret_pct)));
       return tr;
     }));
   });

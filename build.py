@@ -17,6 +17,7 @@ from functools import cached_property
 from bt import data
 from bt.dashboard import write_dashboard
 from bt.site import write_site
+from strategies import larry_williams
 import pandas as pd
 
 from bt.engine import TOP1, run
@@ -104,7 +105,11 @@ def main():
     mk.update(tc)
     market = {k: (v, MARKET_NOTES[k]) for k, v in mk.items()}
     built_at = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
-    out = write_dashboard(strategies, results, ctx, built_at=built_at, market=market)
+    lw = larry_williams.run_all(ctx)
+    for r in lw:
+        if r["ticker"] == "TQQQ":
+            print(f"[{r['id']}] TQQQ 거래 {r['n_trades']}번, $10,000 → ${r['final']:,.0f} (보유 ${r['bh_final']:,.0f})")
+    out = write_dashboard(strategies, results, ctx, built_at=built_at, market=market, lw=lw)
     site = write_site(built_at)
     print(f"완료: {out}, 사이트: {site}")
 

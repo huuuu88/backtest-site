@@ -409,7 +409,7 @@ window.BX = (function () {
       BX.sort[key] = { field: f, dir: cur && cur.field === f && cur.dir === 'desc' ? 'asc' : 'desc' };
       document.querySelectorAll(`.bx table[data-sort-table="${key}"] th`).forEach((h) =>
         h.setAttribute('aria-sort', h.dataset.field === f ? (BX.sort[key].dir === 'asc' ? 'ascending' : 'descending') : 'none'));
-      dash.draw({ strategies: 'ov-table', compare: 'st-compare', yearly: 'st-yrtable', trades: 'st-trtable' }[key] || 'mk-tbl');
+      dash.draw({ strategies: 'ov-table', compare: 'st-compare', yearly: 'st-yrtable', trades: 'st-trtable', lw_summary: 'lw-table' }[key] || 'mk-tbl');
     });
   });
   // 홈의 칸, 전체 목록의 전략 이름: 누르면 그 탭으로

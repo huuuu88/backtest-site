@@ -1,0 +1,137 @@
+<style>
+.bx .lwchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bx .lwchips button { font: inherit; font-size: var(--cds-font-size-caption); background: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.bx .lwchips button[aria-pressed="true"] { color: var(--color-bg); background: var(--color-fg); border-color: var(--color-fg); }
+.bx table.lwgrid td { line-height: 1.3; }
+.bx table.lwgrid td .m { display: block; font-size: 0.85em; color: var(--color-fg-muted); }
+.bx table.lwgrid tr.bh td { background: var(--color-panel); }
+.bx table.lwgrid th { cursor: auto; }
+.bx table.lwgrid td:first-child .linkbtn { white-space: nowrap; }
+</style>
+<script>
+/* 래리 윌리엄스 탭 (lw_* 데이터) */
+(function () {
+  const F = BX.fmt;
+  const MUTED = 'var(--cds-chart-muted)';
+  const TICKERS = ['SPY', 'SSO', 'UPRO', 'QQQ', 'QLD', 'TQQQ'];
+  const fail = (el, st) => { el.textContent = st === 'error' ? '불러오지 못했습니다' : '—'; };
+  const cur = () => (dash.params() || {}).lw || 'lw-volbreak';
+  const curT = () => (dash.params() || {}).lwt || 'TQQQ';
+  const rows = (id, f) => { const r = dash.data(id); return { st: r.status, rows: r.status === 'ok' ? r.data.filter(f) : [] }; };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const tone = (v) => BX.toneCls(v);
+
+  // 홈 칸·규칙 이름을 누르면 그 규칙으로
+  document.querySelector('.bx').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-lw]'); if (b) dash.setParams({ lw: b.dataset.lw });
+    const t = ev.target.closest('[data-lwt]'); if (t) dash.setParams({ lwt: t.dataset.lwt });
+  });
+
+  dash.draw('lw-grid-head', (h) => {
+    const tr = el('tr'); tr.append(el('th', '규칙'), ...TICKERS.map((t) => el('th', t))); h.replaceChildren(tr);
+  });
+  dash.draw('lw-grid', (tb) => {
+    const r = dash.data('lw_summary'); if (r.status !== 'ok') { fail(tb, r.status); return; }
+    const order = [], by = {};
+    for (const s of r.data) { if (!by[s.id]) { by[s.id] = {}; order.push(s.id); } by[s.id][s.ticker] = s; }
+    const cell = (v, m, cls) => { const c = el('td', null, cls); c.append(el('span', F.pct(v)), el('span', 'MDD ' + F.pct(m), 'm')); return c; };
+    const out = order.map((id) => {
+      const tr = el('tr'); const first = by[id][TICKERS[0]];
+      const c0 = el('td'); const b = el('button', first.short, 'linkbtn'); b.type = 'button'; b.dataset.lw = id; c0.append(b);
+      tr.append(c0, ...TICKERS.map((t) => { const s = by[id][t]; return s ? cell(s.cagr_pct, s.mdd_pct, s.cagr_pct > s.bh_cagr_pct ? 'good' : '') : el('td', '—'); }));
+      if (id === cur()) tr.style.fontWeight = '600';
+      return tr;
+    });
+    const bh = el('tr', null, 'bh'); bh.append(el('td', '매수 보유'), ...TICKERS.map((t) => { const s = by[order[0]][t]; return cell(s.bh_cagr_pct, s.bh_mdd_pct); }));
+    tb.replaceChildren(...out, bh);
+  });
+
+  dash.draw('lw-chips', (box) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(box, r.status); return; }
+    box.replaceChildren(...r.data.map((t) => { const b = el('button', t.short); b.type = 'button'; b.dataset.lw = t.id; b.setAttribute('aria-pressed', String(t.id === cur())); return b; }));
+  });
+  dash.draw('lw-tchips', (box) => {
+    box.replaceChildren(...TICKERS.map((t) => { const b = el('button', t); b.type = 'button'; b.dataset.lwt = t; b.setAttribute('aria-pressed', String(t === curT())); return b; }));
+  });
+  dash.draw('lw-text', (e) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(e, r.status); return; }
+    const t = r.data.find((x) => x.id === cur()); e.textContent = t ? t[e.dataset.field] : '—';
+  });
+  dash.draw('lw-rules', (ul) => {
+    const r = dash.data('lw_tabs'); if (r.status !== 'ok') { fail(ul, r.status); return; }
+    const t = r.data.find((x) => x.id === cur());
+    ul.replaceChildren(...(t ? t.rules : []).map((x) => { const li = el('li'); li.append(el('b', x.k + ': '), document.createTextNode(x.v)); return li; }));
+  });
+
+  dash.draw('lw-table', (tb) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...BX.sorted('lw_summary', rr, 'cagr_pct', 'desc').map((s) => {
+      const tr = el('tr');
+      tr.append(el('td', s.ticker), el('td', F.usd(s.final, 'USD')),
+        el('td', F.pct(s.cagr_pct), tone(s.cagr_pct)), el('td', F.pct(s.bh_cagr_pct), tone(s.bh_cagr_pct)),
+        el('td', F.pct(s.mdd_pct), 'bad'), el('td', F.pct(s.bh_mdd_pct), 'bad'),
+        el('td', F.ratio(s.calmar)), el('td', F.ratio(s.bh_calmar)), el('td', F.int(s.n_trades)),
+        el('td', s.win_pct == null ? '—' : s.win_pct.toFixed(1) + '%'),
+        el('td', s.avg_trade_pct == null ? '—' : (s.avg_trade_pct > 0 ? '+' : '') + s.avg_trade_pct.toFixed(2) + '%', tone(s.avg_trade_pct)),
+        el('td', s.exposure_pct == null ? '—' : s.exposure_pct.toFixed(0) + '%'));
+      return tr;
+    }));
+  });
+  dash.draw('lw-bars', (box) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur()); if (st !== 'ok') { fail(box, st); return; }
+    const f = box.dataset.field, bf = 'bh_' + f;
+    BX.barGroups(box, rr.map((s) => ({ name: s.ticker, bars: [
+      { label: '전략', value: s[f], color: BX.color(TICKERS.indexOf(s.ticker)) },
+      { label: '보유', value: s[bf], color: MUTED }] })), F.pct);
+  });
+  dash.draw('lw-cards', (box) => {
+    const { st, rows: rr } = rows('lw_summary', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(box, st); return; }
+    const s = rr[0]; if (!s) { box.textContent = '—'; return; }
+    const card = (lab, big, sub, cls) => { const c = el('div', null, 'card'); c.append(el('span', lab, 'lab'), el('span', big, 'big num' + (cls ? ' ' + cls : '')), el('span', sub, 'lab')); return c; };
+    box.replaceChildren(
+      card('최종 금액', F.usd(s.final, 'USD'), '매수 보유 ' + F.usd(s.bh_final, 'USD')),
+      card('연복리', F.pct(s.cagr_pct), '매수 보유 ' + F.pct(s.bh_cagr_pct), tone(s.cagr_pct)),
+      card('MDD', F.pct(s.mdd_pct), (s.mdd_peak ? s.mdd_peak + ' → ' + s.mdd_trough : '') , 'bad'),
+      card('거래', F.int(s.n_trades) + '번', '승률 ' + (s.win_pct == null ? '—' : s.win_pct.toFixed(1) + '%')));
+  });
+  const eqSeries = (field) => {
+    const a = rows('lw_equity', (x) => x.id === cur() && x.ticker === curT());
+    const b = rows('lw_bh', (x) => x.ticker === curT());
+    return { st: a.st === 'ok' && b.st !== 'ok' ? b.st : a.st, series: [
+      { name: '매수 보유', color: MUTED, points: b.rows.map((x) => [BX.parse(x.date), x[field]]) },
+      { name: '전략', color: BX.color(0), points: a.rows.map((x) => [BX.parse(x.date), x[field]]) }] };
+  };
+  dash.draw('lw-eq', (box) => {
+    const { st, series } = eqSeries('value'); if (st !== 'ok') { fail(box, st); return; }
+    BX.lineChart(box, { label: '평가액', series, log: true, yFmt: (v) => d3.format('$~s')(v), tipFmt: (v) => F.usd(v, 'USD'), refLine: 10000 });
+  });
+  dash.draw('lw-dd', (box) => {
+    const { st, series } = eqSeries('dd_pct'); if (st !== 'ok') { fail(box, st); return; }
+    BX.lineChart(box, { label: '고점 대비 하락폭', series, yFmt: (v) => v.toFixed(0) + '%', tipFmt: F.pct, refLine: 0 });
+  });
+  dash.draw('lw-years', (tb) => {
+    const { st, rows: rr } = rows('lw_yearly', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...rr.map((y) => {
+      const diff = y.ret_pct == null || y.bh_pct == null ? null : y.ret_pct - y.bh_pct;
+      const tr = el('tr'); tr.append(el('td', String(y.year)), el('td', F.pct(y.ret_pct), tone(y.ret_pct)), el('td', F.pct(y.bh_pct), tone(y.bh_pct)),
+        el('td', diff == null ? '—' : (diff > 0 ? '+' : '') + diff.toFixed(1), tone(diff)), el('td', F.int(y.n_trades)));
+      return tr;
+    }));
+  });
+  dash.draw('lw-trsum', (p) => {
+    const { st, rows: rr } = rows('lw_trades', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(p, st); return; }
+    const best = rr.reduce((a, b) => (a && a.ret_pct >= b.ret_pct ? a : b), null), worst = rr.reduce((a, b) => (a && a.ret_pct <= b.ret_pct ? a : b), null);
+    const open = rr.find((x) => x.open);
+    p.textContent = `${curT()} 거래 ${rr.length}번. 가장 좋았던 거래 ${best ? F.pct(best.ret_pct) + ' (' + best.entry_date + ')' : '—'}, 가장 나빴던 거래 ${worst ? F.pct(worst.ret_pct) + ' (' + worst.entry_date + ')' : '—'}.`
+      + (open ? ` 마지막 거래는 아직 들고 있어 ${open.exit_date} 종가로 평가했습니다.` : '');
+  });
+  dash.draw('lw-trades', (tb) => {
+    const { st, rows: rr } = rows('lw_trades', (x) => x.id === cur() && x.ticker === curT()); if (st !== 'ok') { fail(tb, st); return; }
+    tb.replaceChildren(...rr.slice().reverse().map((x) => {
+      const tr = el('tr'); tr.append(el('td', x.entry_date), el('td', F.usd2(x.entry_px, 'USD')), el('td', x.open ? x.exit_date + ' (보유 중)' : x.exit_date),
+        el('td', F.usd2(x.exit_px, 'USD')), el('td', F.pct(x.ret_pct), tone(x.ret_pct)));
+      return tr;
+    }));
+  });
+})();
+</script>

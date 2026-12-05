@@ -111,16 +111,16 @@ def build(ctx) -> list[Strategy]:
 
     out = []
     variants = [  # (탭 접미사, 짧은 이름, 매도 비율)
-        ("", "매일 매수", 0.0),
-        ("-sell5", "매수 + 단계 매도 5%", 0.05),
-        ("-ath", "매수 + 신고가 매도", "ath"),
+        ("", "공탐지수 매일 매수", 0.0),
+        ("-sell5", "공탐지수 매수 + 단계 매도 5%", 0.05),
+        ("-ath", "공탐지수 매수 + 신고가 매도", "ath"),
     ]
     for cur, c in CURRENCY.items():
         for vk, short, frac in variants:
             tab = f"fg-extreme-fear-daily{vk}"
             pct = "" if frac == "ath" else f"{frac * 100:.0f}%"
             if frac == "ath":
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 신고가에서 50% + 탐욕 구간 매일 2% 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
+                title = f"공탐지수가 Extreme Fear인 날마다 {c['each']}씩 매수, 신고가에서 50% + 탐욕 구간 매일 2% 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
                 summary = (f"Extreme Fear인 날마다 {c['each']}씩 사고, 그 뒤 주가가 상장 이후 최고 종가에 다시 닿으면 보유 수량의 50%를 팝니다. "
                            "이어서 공포탐욕지수가 60 이하로 내려갈 때까지 매일 2%씩 팝니다. 판 돈은 다음 매수에 먼저 씁니다.")
                 rules = [buy_cond,
@@ -133,7 +133,7 @@ def build(ctx) -> list[Strategy]:
                          ("기타", "소수점 매매 허용, 수수료·세금 미반영"),
                          ("주가", "야후 파이낸스 수정주가 (분할·배당 반영)")]
             elif frac:
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수, 탐욕 구간에서 {pct}씩 단계 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
+                title = f"공탐지수가 Extreme Fear인 날마다 {c['each']}씩 매수, 탐욕 구간에서 {pct}씩 단계 매도: TQQQ·QLD·SOXL·QQQ·시총 1위"
                 summary = (f"Extreme Fear인 날마다 {c['each']}씩 사고, 공포탐욕지수가 60·65·70…에 처음 닿을 때마다 "
                            f"보유 수량의 {pct}씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.")
                 rules = [buy_cond,
@@ -145,7 +145,7 @@ def build(ctx) -> list[Strategy]:
                          ("기타", "소수점 매매 허용, 수수료·세금 미반영"),
                          ("주가", "야후 파이낸스 수정주가 (분할·배당 반영)")]
             else:
-                title = f"Extreme Fear인 날마다 {c['each']}씩 매수: TQQQ·QLD·SOXL·QQQ·시총 1위"
+                title = f"공탐지수가 Extreme Fear인 날마다 {c['each']}씩 매수: TQQQ·QLD·SOXL·QQQ·시총 1위"
                 summary = f"Extreme Fear인 날마다 한 종목에 {c['each']}씩 사서 보유했을 때, 종목별로 따로 계산해 비교합니다."
                 rules = [buy_cond, ("매수", f"신호마다 해당 종목 {c['each']} (종목마다 별도 계좌로 계산)")] + BASE_RULES
             if frac == "ath":
