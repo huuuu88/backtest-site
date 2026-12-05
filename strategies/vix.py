@@ -7,6 +7,7 @@
   · 신고가 매도: VIX 매수 뒤 종가가 상장 이후 최고 종가에 다시 닿으면 50%, 다음 날부터 VIX 15 이하인 날마다 2%,
     15를 넘으면 멈춤, 다음 VIX 매수가 있어야 다시 장전
 매수만 하는 탭은 만들지 않았다 (사용자 선택: 단계 매도·신고가 매도 두 탭).
+20 판의 MDD가 깊어 사용자가 기준을 30·40·50으로도 보자고 해서, 기준마다 두 탭씩 만든다 (매도 규칙은 같음).
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from bt.engine import Indicator, Strategy
 from .fear_greed import CURRENCY
 
 BUY_LEVEL = 20
+BUY_LEVELS = (20, 30, 40, 50)  # 2026-12-06 사용자 지정: 20·30·40·50 돌파 매수를 모두 탭으로
 SELL_START, SELL_STEP = 15, 1
 ATH_FIRST, ATH_DAILY, ATH_EXIT = 0.50, 0.02, 15
 
@@ -84,28 +86,35 @@ def build(ctx) -> list[Strategy]:
     tickers = ["TQQQ", "QLD", "SOXL"]
     start = pd.Timestamp("2020-01-01")  # 분석 시작일 (공탐 전략과 같게)
     ind = Indicator("VIX", vix, VIX_BANDS)
-    buys = cross_up(vix)
     sells = ladder_sells(vix)
+    out = []
+    for lv in BUY_LEVELS:
+        out += _build_level(ctx, vix, lv, tickers, start, ind, sells)
+    return out
+
+
+def _build_level(ctx, vix, lv, tickers, start, ind, sells) -> list[Strategy]:
+    buys = cross_up(vix, lv)
     ath = {t: ath_sells(ctx.prices(t)["Close"], vix, buys, start) for t in tickers}
-    buy_cond = ("조건", f"VIX 종가가 {BUY_LEVEL} 아래에 있다가 {BUY_LEVEL} 이상으로 올라선 날 (전날 {BUY_LEVEL} 미만 → 그날 {BUY_LEVEL} 이상)")
+    buy_cond = ("조건", f"VIX 종가가 {lv} 아래에 있다가 {lv} 이상으로 올라선 날 (전날 {lv} 미만 → 그날 {lv} 이상)")
 
     out = []
     c = CURRENCY["USD"]
-    for vk, short, kind in [("-sell5", "VIX 20 돌파 매수 + 단계 매도 5%", "ladder"),
-                            ("-ath", "VIX 20 돌파 매수 + 신고가 매도", "ath")]:
-        tab = f"vix-cross20{vk}"
+    for vk, short, kind in [("-sell5", f"VIX {lv} 돌파 매수 + 단계 매도 5%", "ladder"),
+                            ("-ath", f"VIX {lv} 돌파 매수 + 신고가 매도", "ath")]:
+        tab = f"vix-cross{lv}{vk}"
         if kind == "ath":
-            title = f"VIX가 20을 넘는 날마다 {c['each']}씩 매수, 신고가에서 50% + VIX 15 이하 구간 매일 2% 매도: TQQQ vs QLD vs SOXL"
-            summary = (f"VIX가 20 아래에서 20 이상으로 올라선 날마다 {c['each']}씩 사고, 그 뒤 주가가 상장 이후 최고 종가에 다시 닿으면 "
+            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, 신고가에서 50% + VIX 15 이하 구간 매일 2% 매도: TQQQ vs QLD vs SOXL"
+            summary = (f"VIX가 {lv} 아래에서 {lv} 이상으로 올라선 날마다 {c['each']}씩 사고, 그 뒤 주가가 상장 이후 최고 종가에 다시 닿으면 "
                        "보유 수량의 50%를 팝니다. 이어서 VIX가 15 이하인 날마다 2%씩 팔고, 15를 넘으면 멈춥니다. 판 돈은 다음 매수에 먼저 씁니다.")
             rules = [buy_cond,
                      ("매수", f"신호마다 해당 종목 {c['each']}. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음"),
                      ("매도 1", "VIX 매수 뒤, 종가가 상장 이후 최고 종가에 다시 닿은 날 보유 수량의 50%"),
                      ("매도 2", "그다음 날부터 VIX가 15 이하인 날마다 보유 수량의 2%. 15를 넘으면 멈춤"),
-                     ("반복", "멈춘 뒤 다음 VIX 20 돌파 매수가 있어야 다시 신고가 50% 매도가 가능")]
+                     ("반복", f"멈춘 뒤 다음 VIX {lv} 돌파 매수가 있어야 다시 신고가 50% 매도가 가능")]
         else:
-            title = f"VIX가 20을 넘는 날마다 {c['each']}씩 매수, VIX 15 이하 구간에서 5%씩 단계 매도: TQQQ vs QLD vs SOXL"
-            summary = (f"VIX가 20 아래에서 20 이상으로 올라선 날마다 {c['each']}씩 사고, VIX가 15·14·13…에 처음 내려설 때마다 "
+            title = f"VIX가 {lv}을 넘는 날마다 {c['each']}씩 매수, VIX 15 이하 구간에서 5%씩 단계 매도: TQQQ vs QLD vs SOXL"
+            summary = (f"VIX가 {lv} 아래에서 {lv} 이상으로 올라선 날마다 {c['each']}씩 사고, VIX가 15·14·13…에 처음 내려설 때마다 "
                        "보유 수량의 5%씩 팝니다. 판 돈은 현금으로 두었다가 다음 매수에 먼저 씁니다.")
             rules = [buy_cond,
                      ("매수", f"신호마다 해당 종목 {c['each']}. 현금이 있으면 먼저 쓰고 모자라는 만큼만 새로 넣음"),
