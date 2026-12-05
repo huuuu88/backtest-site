@@ -1,12 +1,15 @@
 # 백테스트 사이트
 
-조건별 백테스트 결과를 표와 그래프로 정리한 정적 사이트. 서버 없이 `site/index.html`을 브라우저로 열면 된다.
+조건별 백테스트 결과를 표와 그래프로 정리한 정적 사이트.
+
+- 사이트: https://huuuu88.github.io/backtest-site/ (GitHub Pages, `master` 브랜치의 `docs/` 폴더)
+- 갱신: `python build.py` 후 커밋하고 push 하면 1분 안에 반영된다.
 
 ## 사용법
 
 ```powershell
 pip install -r requirements.txt
-python build.py            # 데이터 갱신 + 전체 전략 재계산 + site/ 생성
+python build.py            # 데이터 갱신 + 전체 전략 재계산 + docs/ 생성
 python build.py --offline  # 캐시된 데이터로만 재생성
 ```
 
@@ -18,7 +21,8 @@ python build.py --offline  # 캐시된 데이터로만 재생성
 | `bt/engine.py` | 신호 기반 정액 매수·보유 엔진, 지표(XIRR, 최악 평가수익률, 월 적립 비교) |
 | `strategies/*.py` | 전략 정의. 새 모듈은 `strategies/__init__.py`의 `MODULES`에 등록 |
 | `web/` | 사이트 템플릿(HTML/CSS/JS) |
-| `site/` | 빌드 결과 (열람용) |
+| `dashboard/` | 계산 결과 (페이지 본문, 데이터 원본) |
+| `docs/` | GitHub Pages 로 올라가는 사이트 (`bt/site.py`, `web/site_shell.html`) |
 | `data/` | 데이터 캐시 |
 
 ## 데이터
