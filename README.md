@@ -23,6 +23,7 @@ python build.py --offline  # 캐시된 데이터로만 재생성
 | `web/` | 사이트 템플릿(HTML/CSS/JS) |
 | `dashboard/` | 계산 결과 (페이지 본문, 데이터 원본) |
 | `docs/` | GitHub Pages 로 올라가는 사이트 (`bt/site.py`, `web/site_shell.html`) |
+| `notes/` | 조사 자료(마크다운). 빌드 때 사이트의 "자료" 탭과 홈 칸으로 들어간다 |
 | `data/` | 데이터 캐시 |
 
 ## 데이터

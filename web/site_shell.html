@@ -34,6 +34,22 @@ body { font-family: var(--font-anthropic-sans); -webkit-text-size-adjust: 100%; 
 #root { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
 .bx .tabs { scrollbar-width: none; }
 .bx .tabs::-webkit-scrollbar { display: none; }
+/* 자료 탭 (notes/*.md) */
+.bx details.doc { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.bx details.doc > summary { font-size: var(--cds-font-size-heading); }
+.bx .docbody { display: flex; flex-direction: column; gap: 10px; line-height: 1.7; margin-top: var(--cds-gap-md); overflow-wrap: anywhere; }
+.bx .docbody h1 { font-size: 1.4rem; }
+.bx .docbody h2 { font-size: 1.2rem; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--color-border-line); }
+.bx .docbody h3 { margin-top: 8px; }
+.bx .docbody h1, .bx .docbody h2, .bx .docbody h3, .bx .docbody p, .bx .docbody ul, .bx .docbody ol { margin: 0; max-width: 80ch; }
+.bx .docbody ul, .bx .docbody ol { padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.bx .docbody blockquote { margin: 0; padding: 4px 0 4px 12px; border-left: 3px solid var(--color-border-line); color: var(--color-fg-muted); }
+.bx .docbody code { background: var(--color-panel); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+.bx .docbody a { color: var(--s0); }
+.bx .docbody hr { border: 0; border-top: 1px solid var(--color-border-line); width: 100%; margin: 4px 0; }
+.bx .docwrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.bx .docwrap table th { position: static; cursor: auto; text-align: left; white-space: normal; background: var(--color-panel); }
+.bx .docwrap table td { text-align: left; white-space: normal; vertical-align: top; min-width: 70px; }
 .built { margin-top: 32px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 </style>
 <script src="d3.min.js"></script>
